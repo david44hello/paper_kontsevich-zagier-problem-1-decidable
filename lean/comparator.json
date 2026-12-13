@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "KZDec.c01_hypograph_tonelli_reduction",
+    "KZDec.c02_orthant_convergence_criterion",
+    "KZDec.c03_sos_polar_removal",
+    "KZDec.c04_circle_collapse_jacobian_and_codim",
+    "KZDec.c05_circle_fiber_integral_and_thm1_1",
+    "KZDec.c06_cech_stage_splitting_and_idempotents",
+    "KZDec.c07_prop3_1_general_pair_pg_presentation",
+    "KZDec.c08_level_bound_and_hodge_orth_complement",
+    "KZDec.c09_prop4_3_finite_record_and_setting_R",
+    "KZDec.c10_nilpotent_log_exp_and_lem5_1",
+    "KZDec.c11_torsor_translation_and_thm5_2_thm1_5",
+    "KZDec.c12_konig_binary_tree_and_elim_ideal",
+    "KZDec.c13_monomial_count_and_pullback_height",
+    "KZDec.c14_thm5_4_thm1_3_format_uniform_bounds",
+    "KZDec.c15_complex_to_real_expansion_and_2C",
+    "KZDec.c16_northcott_landau_superset_bounds",
+    "KZDec.c17_rational_moat_and_ideal_assembly",
+    "KZDec.c18_thm7_3_thm1_2_groebner_algorithm",
+    "KZDec.c19_strict_ordering_and_sign_refinement",
+    "KZDec.c20_algebraicity_trdeg_and_field_membership",
+    "KZDec.c21_thm7_4_thm1_4_first_order_decidability",
+    "KZDec.c22_nonvacuity_all_packages"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
