@@ -2,8 +2,8 @@
   "challenge_module": "RegistryChallenge",
   "solution_module": "RegistrySolution",
   "theorem_names": [
-    "KZDecRegistry.complex_to_real_disjoint_support_expansion",
-    "KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem"
+    "KZDecRegistry.recover_period_relation_basis",
+    "KZDecRegistry.computable_period_theory"
   ],
   "definition_names": [],
   "permitted_axioms": [

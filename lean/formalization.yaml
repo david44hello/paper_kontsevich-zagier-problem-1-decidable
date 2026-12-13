@@ -1,195 +1,150 @@
 version: v0.4
 project:
   name: >-
-    Complex-to-Real Polynomial Expansion and Evaluation-Kernel Relation-Ideal Criteria
+    Recovering reduced Gröbner bases and deciding real period theory from separation bounds
   description: >-
-    A Lean 4.35.0 pure-Mathlib formalization of two unconditional multivariate-algebraic core
-    theorems used in "Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations
-    Among Periods Are Decidable" (Dave Goel, v1.18, 36 pp.). The standalone Mathlib-only
-    Palomar challenge (lean/RegistryChallenge.lean, two intentional statement placeholders,
-    zero local imports) compares two unconditional theorems against lean/RegistrySolution.lean
-    strictly on Lean's three standard axioms (propext, Classical.choice, Quot.sound):
-    (1) KZDecRegistry.complex_to_real_disjoint_support_expansion (Section 8.1): for the
-    C-algebra substitution T_j |-> U_j + i V_j on MvPolynomial (Fin m) C, proves injectivity,
-    evaluation compatibility at a + i b, the exact disjoint-support binomial coefficient
-    formula on (alpha, beta) exponents, exact total-degree preservation, and the complex
-    coefficient-norm bound ||(complexToRealMap m P).coeff (alpha.mapDomain Sum.inl +
-    beta.mapDomain Sum.inr)|| <= 2^(totalDegree P) * ||P.coeff (alpha + beta)||
-    (2^(totalDegree P) times the corresponding source coefficient norm, without formalizing
-    algebraic-number Weil height or number-field degree transfer); and
-    (2) KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem (Section 8.2(3)-(5)):
-    for the polynomial evaluation kernel I = RingHom.ker (MvPolynomial.aeval p) of an
-    arbitrary tuple p : Fin m -> L over a field extension L / K, proves jointly that I is
-    prime, that when K is algebraically closed (IsAlgClosed K restricted strictly to part (2))
-    p_j is algebraic over K iff X_j - C alpha lies in I for some alpha in K, that any subtuple
-    (p_i)_{i in S} is algebraically independent over K iff no nonzero polynomial in
-    MvPolynomial S K maps into I under rename Subtype.val, and that p_j lies in K(p_S) iff
-    there exist h_0, h_1 in MvPolynomial S K with rename Subtype.val h_1 not in I and
-    rename Subtype.val h_1 * X_j - rename Subtype.val h_0 in I (taking the evaluation kernel
-    directly rather than a computed Groebner basis or decision algorithm). These two compared
-    algebraic results are distinct from the paper's decidability resolution of
-    Kontsevich-Zagier Problem 1, format-uniform transcendence measures, and Hodge-theoretic
-    period equality, which rely on geometric, analytic, Hodge-theoretic, algorithmic, and
-    cited external theorems. The accompanying pure-Mathlib library under lean/KZDec/
-    (KZDec/Deep/ComplexToRealDegreeBound.lean plus 22 proof files in KZDec/Proofs/ feeding
-    KZDec/Paper/Statements.lean, zero open proofs and zero custom axioms) proves 17
-    unconditional supporting declarations (including the c22 non-vacuity witness) alongside 5
-    scoped interface/relative deductions under explicit Prop interfaces. Manuscript files
-    (paper/) and the separate TauCeti companion (lean_tauceti/) published on tag v1.18 are
-    excluded from this pure-Apache-2.0 Mathlib-only snapshot.
-  authors:
-  - Dave Goel
+    Two conditional results connect certified numerical approximations to exact decisions
+    about periods. For complex tuples with degree and finite coefficient bounds on individual
+    reduced relations, a separation bound and sufficiently accurate rational samples let
+    two finite filters recover the unique reduced Gröbner basis of the full relation ideal.
+    No generating set is supplied. For a family of real tuples of fixed arity, computable
+    separation budgets, scaled samples and uniform effective real quantifier elimination
+    yield a computable Boolean decision procedure on pairs of input and formula codes.
+    These adapt Theorems 1.2 and 1.4(4) of Goel. The paper supplies the upstream geometric
+    and arithmetic arguments. The Lean results leave open the construction of these inputs
+    from raw integrals.
+  authors: [Dave Goel]
   license: Apache-2.0
-  responsible_maintainers:
-  - Dave Goel
+  responsible_maintainers: [Dave Goel]
 classification:
-  arxiv:
-  - math.NT
-  - math.AC
-  msc2020:
-  - 11J81
-  - 13P10
-  - 12F20
+  arxiv: [math.AC, math.LO]
+  msc2020: [13P10, 03B25, 11J81]
 sources:
 - title: "Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable"
-  authors:
-  - Dave Goel
+  authors: [Dave Goel]
   id: 10.5281/zenodo.25163027
   type: paper
   location: https://doi.org/10.5281/zenodo.25163027
-  relationship: formalizes
-- title: "Periods"
-  authors:
-  - Maxim Kontsevich
-  - Don Zagier
+  relationship: adapts
+  note: >-
+    Version 1.18, Theorems 1.2 and 1.4(4), §§7.3–7.4 and 8.3. Theorem 1.3,
+    Proposition 7.1 and Lemma 7.2 motivate the separation, sampling and search inputs.
+    The proofs change the basis extraction step and the sign algorithm.
+- title: Periods
+  authors: [Maxim Kontsevich, Don Zagier]
   id: 10.1007/978-3-642-56478-9_39
   type: paper
   location: https://doi.org/10.1007/978-3-642-56478-9_39
   relationship: background
-- title: "Computing dimension and independent sets for polynomial ideals"
-  authors:
-  - Heinz Kredel
-  - Volker Weispfenning
-  id: 10.1016/S0747-7171(88)80045-2
+  note: Problem 1 asks for an equality algorithm on integral representations.
+- title: A Decision Method for Elementary Algebra and Geometry
+  authors: [Alfred Tarski]
+  type: book
+  location: https://www.ucpress.edu/books/a-decision-method-for-elementary-algebra-and-geometry/epub-pdf
+  relationship: other
+  note: >-
+    Second edition (1951). Real quantifier elimination underlies the all-valuations
+    hypothesis hQE in computable_period_theory.
+- title: Quantifier elimination for real closed fields by cylindrical algebraic decomposition
+  authors: [George E. Collins]
   type: paper
-  location: https://doi.org/10.1016/S0747-7171(88)80045-2
-  relationship: background
-- title: "On the equality of periods of Kontsevich-Zagier"
-  authors:
-  - Jacky Cresson
-  - Juan Viu-Sos
-  id: 10.48550/arXiv.1912.01751
-  type: paper
-  location: https://doi.org/10.48550/arXiv.1912.01751
-  relationship: background
-- title: "Computing transcendence and linear relations of 1-periods"
-  authors:
-  - Emre Can Sertöz
-  - Joël Ouaknine
-  - James Worrell
-  id: 10.48550/arXiv.2505.20397
-  type: paper
-  location: https://doi.org/10.48550/arXiv.2505.20397
-  relationship: background
+  id: 10.1007/3-540-07407-4_17
+  location: https://doi.org/10.1007/3-540-07407-4_17
+  relationship: other
+  note: >-
+    The elimination method cited in §7.4 motivates hCompQE and hQE.
+    The choice of numberings and conversion to lists of sign conditions are additional inputs.
+- title: Algorithms in Real Algebraic Geometry
+  authors: [Saugata Basu, Richard Pollack, Marie-Françoise Roy]
+  type: book
+  id: 10.1007/3-540-33099-2
+  location: https://doi.org/10.1007/3-540-33099-2
+  relationship: other
+  note: >-
+    Second edition (2006), Chapter 14. Algorithmic real quantifier elimination motivates
+    the computable, uniformly correct translation assumed in computable_period_theory.
+related_formalizations:
+- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/022142f674d0f5ce7cf2ac1c4c935026ae82354a/lean
+  relationship: builds-on
+  note: >-
+    Retains the Mathlib library and uses its rational separation lemma C17.
+    The comparison now covers two new deductions beyond the algebraic criteria of that snapshot.
+- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/79bbc3437e774bf7dc3afa0597bb5111a5a1f266/lean_tauceti
+  relationship: other
+  note: >-
+    The separate TauCeti development proves semantic integer-polynomial elimination
+    in another syntax. This package does not import it or infer computability from it.
 status:
   completeness: partial
   scope: >-
-    Compares two unconditional pure-Mathlib algebraic theorems in lean/RegistryChallenge.lean
-    (two intentional statement placeholders, zero local imports) and lean/RegistrySolution.lean:
-    KZDecRegistry.complex_to_real_disjoint_support_expansion and
-    KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem. All proofs in
-    lean/RegistrySolution.lean and lean/KZDec/ compile with zero warnings, zero open proofs,
-    and strictly Lean's three standard axioms (propext, Classical.choice, Quot.sound). The
-    accompanying library lean/KZDec/ also contains 22 declarations in KZDec/Paper/Statements.lean
-    comprising 17 unconditional supporting rows (c01-c09, c12-c13, c15-c17, c19-c20, plus the
-    c22 non-vacuity witness) and 5 scoped interface/relative deductions (c10, c11, c14, c18,
-    c21) under explicit Prop interfaces (zero custom axioms). Does NOT formalize algorithmic
-    decidability of Kontsevich-Zagier Problem 1, Groebner basis computation, algebraic-number
-    Weil height or number-field degree transfer, global Equation (2.1), Hironaka SNC
-    resolution, Mumford-Tate comparison torsors, nonstandard proof search, or Tarski-Collins
-    quantifier elimination. Manuscript files and the separate TauCeti companion published on
-    tag v1.18 are excluded from this pure-Apache-2.0 Mathlib-only snapshot.
+    Comparator covers exactly the two conditional results in RegistryChallenge.lean.
+    RegistrySolution.lean proves them using Mathlib and the C17 bound. The two
+    statement placeholders are confined to the Challenge. The solution and KZDec
+    library have no open proofs or custom axioms. The companion library includes 17
+    unconditional supporting declarations and five interface deductions. Its 22 rows
+    are outside this comparison. Theorems 1.1, 1.3 and 1.5 are upstream mathematics.
+    Neither the convergence algorithm nor the full Hodge and height arguments are certified.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms:
-  - propext
-  - Classical.choice
-  - Quot.sound
+  axioms: [propext, Classical.choice, Quot.sound]
 automation:
   methods:
   - method: agent
     tool_setup: >-
-      Under the author's direction, Google Gemini and OpenAI Codex sessions authored the
-      Lean 4.35.0 pure-Mathlib proof library (lean/KZDec/) and packaged the standalone
-      Palomar challenge, solution, metadata, and pure Apache-2.0 release branch; separate
-      independent OpenAI Codex and Google Gemini sessions (zero Lean code authored for this
-      submission) audited both compared statements against the v1.18 manuscript (public 1,157
-      lines and frozen 1,183 lines) and independently verified the cold build, kernel axiom
-      reports, kernel replay, comparator runs, and negative-control rejection.
+      Under the author's direction, OpenAI Codex developed the new statements, proofs,
+      packaging and local verification. Google Gemini and OpenAI Codex contributed to
+      the supporting library. Separate OpenAI Codex sessions performed statement audit
+      and cold verification, with separate Google Gemini reading of the mathematical scope.
+      Neither independent role authored these proofs. No human proof review is claimed.
 fidelity:
   divergences: >-
-    (1) Partial paper scope: only two unconditional multivariate-algebraic theorems from
-    Sections 8.1 and 8.2(3)-(5) are compared by lake comparator; the paper's main theorems
-    (Theorems 1.1-1.5: decidability of convergence, resolution of Kontsevich-Zagier Problem 1,
-    format-uniform transcendence measures, decidability of first-order real period arithmetic,
-    and Hodge-theoretic period equality for arbitrary algebraic pairs) rely on geometric,
-    analytic, Hodge-theoretic, algorithmic, and cited external theorems not formalized here.
-    (2) Target-specific scope: complex_to_real_disjoint_support_expansion works over complex
-    polynomial coefficients under T_j |-> U_j + i V_j and establishes injectivity, evaluation
-    at a + i b, the exact disjoint-support binomial coefficient formula, exact totalDegree
-    preservation, and the complex coefficient-norm bound at most 2^(totalDegree P) times the
-    corresponding source coefficient norm ||P.coeff (alpha + beta)||, without formalizing
-    algebraic-number Weil height bounds, number-field degree transfer, or the
-    block-elimination Groebner complexity argument of Section 8.1;
-    relation_ideal_algebraicity_indep_and_field_mem operates on the exact evaluation kernel
-    I = RingHom.ker (MvPolynomial.aeval p) for arbitrary subtuples over a field extension
-    L / K (with IsAlgClosed K restricted to part (2) and nonvanishing denominator h_1 not in I
-    in part (4)), without formalizing Groebner basis computation, Kredel-Weispfenning Krull
-    dimension computation, or univariate GCD extraction in L[T_j].
-    (3) Companion library and excluded files: lean/KZDec/ retains 22 companion declarations
-    in KZDec/Paper/Statements.lean (17 unconditional rows including the c22 non-vacuity
-    witness plus 5 scoped interface/relative deductions, none compared by lean/comparator.json
-    on this branch). Manuscript files (paper/) and the separate TauCeti companion
-    (lean_tauceti/) from tag v1.18 are omitted from this pure-Apache-2.0 Mathlib-only branch.
+    The basis result begins with a tuple in ℂ, a field acting on ℂ and a monomial order.
+    The supplied alphabet may require a larger joint size B than the field-filtered
+    enumeration in §7.3. The second filter replaces Buchberger interreduction.
+    The noncomputable Lean definition recover specifies finite tests. No machine coding,
+    effective enumeration, minimal field, primitive element or isolating box is constructed.
+    For first-order truth, direct separation replaces normal forms and repeated refinement.
+    Computability is proved for the supplied codes at fixed arity. No computable map from
+    syntax to codes, quantifier elimination implementation, or encoding of raw integrals
+    is verified. The remaining clauses of Theorem 1.4 are outside this comparison.
+    Novelty of these adaptations is unknown.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI Codex
   - Google Gemini
   notes: >-
-    Independent statement audit against v1.18 TeX/PDF (public 1,157 lines and frozen 1,183
-    lines) and cold Lean 4.35.0 verification on this pure-Apache-2.0 palomar/v2.01 snapshot
-    (cold scripts/check.sh with zero warnings and zero open proofs across RegistrySolution and
-    KZDec, 24 named standard-only axiom reports including both compared declarations,
-    whole-library kernel replay, sandboxed lake comparator standard and paranoid modes with
-    nanoda and con-ron, and mutated negative-control rejection).
+    Separate sessions checked both statements against the published manuscript and read
+    the scope disclosures. Technical checks include a cold build, axiom audit, kernel replay
+    and sandboxed lake comparator in standard, paranoid and standalone NanoDa modes.
 alignment:
   namespace: KZDecRegistry
   statements:
   - source: >-
-      Section 8.1 (complex-to-real substitution step for Theorem 1.3(1), GitHub tag v1.18 TeX
-      line 1019 / frozen TeX line 1045): Under T_j |-> U_j + i V_j on MvPolynomial (Fin m) C,
-      the map complexToRealMap m is injective, preserves evaluation at a + i b for real tuples
-      a, b, expands distinct monomials into disjoint (alpha, beta) supports with exact
-      coefficient P.coeff (alpha + beta) * i^(sum beta_j) * prod C(alpha_j + beta_j, beta_j),
-      preserves totalDegree exactly, and obeys the complex coefficient-norm bound
-      ||coeff(alpha, beta)|| <= 2^(totalDegree P) * ||P.coeff(alpha + beta)|| (2^(totalDegree P)
-      times the corresponding source coefficient norm; full algebraic-number Weil height and
-      number-field degree transfer remain outside comparison).
-    lean: KZDecRegistry.complex_to_real_disjoint_support_expansion
+      Theorems 1.2 and 7.3, basis recovery after convergence. Fix any finite arity, a
+      field K acting on ℂ, a monomial order, naturals B ≥ 2 and C ≥ 1, a finite alphabet
+      in K and a finite monic pool containing all monic polynomials of total degree at most
+      C with supported coefficients in that alphabet. For the complex tuple, every monic
+      relation with divisibility-minimal leading monomial and standard tail must satisfy
+      those degree and coefficient bounds. Every nonzero pool evaluation has modulus at
+      least exp(-B^C). Each rational complex sample has error strictly below δ/4 for
+      δ = 3^(-B^C). Then a finite set is a reduced Gröbner basis of the full evaluation
+      kernel exactly when it equals the output of the rational square test at δ/2
+      followed by the head and tail divisibility tests. This includes the empty basis.
+    lean: KZDecRegistry.recover_period_relation_basis
     module: RegistryChallenge
     status: proved
   - source: >-
-      Section 8.2(3)-(5) (evaluation-kernel algebraic criteria underlying Theorem 1.4(2)-(3),
-      GitHub tag v1.18 TeX lines 1028-1030 / frozen TeX lines 1054-1056): For an arbitrary tuple
-      p : Fin m -> L over a field extension L / K with evaluation kernel
-      I = RingHom.ker (MvPolynomial.aeval p), I is prime; when K is algebraically closed
-      (restricted to part (2)), p_j is algebraic over K iff X_j - C alpha in I for some
-      alpha in K; any subtuple (p_i)_{i in S} is algebraically independent over K iff no
-      nonzero polynomial in MvPolynomial S K maps into I under rename Subtype.val; and
-      p_j in K(p_S) iff there exist h_0, h_1 in MvPolynomial S K with rename Subtype.val h_1
-      not in I and rename Subtype.val h_1 * X_j - rename Subtype.val h_0 in I (operating on
-      the evaluation kernel directly rather than a computed Groebner basis or algorithm).
-    lean: KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem
+      Theorems 1.4(4) and 7.4. Fix m and an input-indexed family of real m-tuples.
+      Assume a surjection from naturals onto ordered-ring formulas in m free variables,
+      a numbering of integer polynomials and a computable translation of formula codes
+      into disjunctions of conjunctions of polynomial sign tests valid for every real
+      valuation. For each input i and polynomial code j, assume B(i,j) ≥ 2 and C(i) ≥ 1
+      are natural with computable power budget N = B(i,j)^C(i), nonzero
+      evaluations have absolute value at least exp(-N), and a computable signed pair
+      of naturals approximates 3^t times the evaluation to within one for every natural t.
+      There exists a computable Boolean test on input and formula codes, correct on
+      every pair, with a common code for each formula valid across the whole family.
+    lean: KZDecRegistry.computable_period_theory
     module: RegistryChallenge
     status: proved

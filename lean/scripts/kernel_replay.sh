@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 #
-# Usage: bash scripts/kernel_replay.sh (after building KZDec).
+# Usage: bash scripts/kernel_replay.sh (after building KZDec and RegistrySolution).
 # Runs the complete replay sequentially. Exit 0 requires all module checks,
 # complete safe-name coverage, and acceptance of one export by all six checkers.
 # Logs, inventories, the export and its analysis stay in .lake/kernel_replay/run.*.
@@ -215,7 +215,7 @@ EOF
 
 all_modules() {
     {
-        printf '%s\n' "$LIB_NAME"
+        printf '%s\n' "$LIB_NAME" RegistrySolution
         rg --files --hidden --no-ignore "$LIB_NAME" "${EXTRA_LIB_DIRS[@]}" -g '*.lean' | sed 's|\.lean$||; s|/|.|g'
     } | LC_ALL=C sort
 }
@@ -244,7 +244,7 @@ snapshot_inputs() {
 import hashlib, pathlib, sys
 root, library = pathlib.Path(sys.argv[1]), sys.argv[2]
 extra = sys.argv[3:]
-sources = [root / (library + ".lean"), *(root / library).rglob("*.lean")]
+sources = [root / "RegistrySolution.lean", root / (library + ".lean"), *(root / library).rglob("*.lean")]
 for d in extra:
     if (root / d).is_dir():
         sources.extend((root / d).rglob("*.lean"))
@@ -272,7 +272,7 @@ PY
 }
 
 check_lake_fresh() {
-    if ! "${BIN[lake]}" --no-build build "$LIB_NAME" > "$WORK_DIR/build_freshness.log" 2>&1; then
+    if ! "${BIN[lake]}" --no-build build "$LIB_NAME" RegistrySolution > "$WORK_DIR/build_freshness.log" 2>&1; then
         echo "PRECONDITION: Lake cannot confirm the current sources and dependencies are built; see $WORK_DIR/build_freshness.log" >&2
         return 3
     fi

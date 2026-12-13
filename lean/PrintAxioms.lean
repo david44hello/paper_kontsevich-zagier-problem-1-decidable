@@ -4,8 +4,10 @@ module
 public import RegistrySolution
 public import KZDec
 
-#print axioms KZDecRegistry.complex_to_real_disjoint_support_expansion
-#print axioms KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem
+#check @KZDecRegistry.recover_period_relation_basis
+#print axioms KZDecRegistry.recover_period_relation_basis
+#check @KZDecRegistry.computable_period_theory
+#print axioms KZDecRegistry.computable_period_theory
 
 #print axioms KZDec.c01_hypograph_tonelli_reduction
 #print axioms KZDec.c02_orthant_convergence_criterion
