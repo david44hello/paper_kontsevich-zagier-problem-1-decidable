@@ -1,6 +1,9 @@
-# What follows from a separation bound?
+# Recovering the full relation ideal
 
-[RegistryChallenge.lean](RegistryChallenge.lean) is the specification. It imports six Mathlib modules and leaves two proofs open for Comparator. [RegistrySolution.lean](RegistrySolution.lean) proves the same statements, using polynomial division from Mathlib and the [rational threshold estimate](KZDec/Proofs/C17_RationalMoat.lean). The two arguments work independently.
+[RegistryChallenge.lean](RegistryChallenge.lean) imports two Mathlib modules
+and leaves one proof open for Comparator. [RegistrySolution.lean](RegistrySolution.lean)
+proves this conditional theorem using polynomial division from Mathlib and
+the [rational threshold estimate](KZDec/Proofs/C17_RationalMoat.lean).
 
 ## 1. From noisy samples to a canonical basis
 
@@ -23,20 +26,31 @@ For instance, with p = 0 in one variable, the pool {1, X, X+1, X²} and exact sa
 
 **Difference from §7.3.** The paper uses a common-field test during enumeration and then interreduces generators. The formal pool can require all combinations from a finite alphabet. B must cover the enlarged pool, including composita with the input field in the arithmetic application. The paper's particular numerical budget need not work unchanged. One can bound the joint field using all finitely many algebraic coefficients. For complex tuples C must suffice for both degree and separation. The proof replaces interreduction with step 2. The Lean definition `recover` is noncomputable. It specifies finite tests without formalizing Turing codes for field operations, effective orders, enumeration, isolating boxes or a minimal field of definition.
 
-## 2. From quantitative separation to computable truth
+## 2. Supporting results and scope
 
-`KZDecRegistry.computable_period_theory` gives a Mathlib `Computable` Boolean function on pairs of natural numbers. It answers whether an ordered-ring formula holds at the tuple indexed by the first number, using the formula code in the second. Arity m is fixed. The free variables stand for constants, including the real and imaginary components of complex periods. The interpretation uses the real field operations and order in `FirstOrder.Language.ring.sum FirstOrder.Language.order`.
+The [claim map](CLAIM_MAP.tsv) marks r01 as the only selected statement.
+The [22 companion statements](KZDec/Paper/Statements.lean) include 17 unconditional
+results and five deductions with explicit inputs. In particular, c18 assumes
+generators. The compared proof constructs its own generators.
 
-**Inputs.** Every formula has a code. Uniform computable quantifier elimination translates a code to a list of clauses, each a list of sign conditions on numbered integer polynomials. Its equivalence must hold at every real valuation. An empty conjunction is true and an empty disjunction false. Labels 0, 1, 2 request negative, zero, positive respectively. Other labels never match. For every tuple index i and polynomial code j the natural budget N = B(i,j)^C(i) is computable, with B ≥ 2 and C ≥ 1. Nonzero evaluations v obey |v| ≥ exp(−N). At every natural precision t a computable pair of naturals encodes an integer difference within one unit of 3^t v.
+Row r02, [the truth theorem on codes](KZDec/Proofs/PeriodTheory.lean), is
+supporting material. Its assumptions include effective elimination valid at
+every valuation, computable separation budgets and scaled approximations.
+It is independent of the basis proof and outside the comparison.
 
-**Decision.** Request precision N + 1. A nonzero scaled value has absolute value greater than three. A difference below −1 certifies negativity, one above 1 certifies positivity, and the intervening range certifies zero. This provides all signs without a zero oracle. Computable bounded recursion evaluates both levels of the lists. Correctness for all formulas follows from uniform elimination and surjectivity of the formula numbering. The same formula code works across the family.
+The comparison leaves convergence, the construction of the bounds and samples
+and the Hodge-theoretic arguments to the paper. It covers the recovery step
+of Theorems 1.2 and 7.3. The decisions of Theorem 1.4 are outside its scope.
 
-This proof uses the separation estimate directly in place of normal forms and sign refinement in §7.4. It proves computability on supplied codes. Encoding syntax, building a quantifier elimination implementation, constructing budgets and computing samples from integrals remain outside the proof. The [TauCeti companion](https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18/lean_tauceti) supplies a related semantic elimination result in different syntax. This snapshot neither imports it nor derives a computable coding from it.
+## 3. Verification
 
-## 3. Reading the scope and checks
+The [build command](README.md) checks 24 named axiom reports, including the
+single comparison target. The allowed axioms are `propext`, `Classical.choice`
+and `Quot.sound`. The mathematical hypotheses remain inputs.
 
-* The [claim map](CLAIM_MAP.tsv) separates the two selected statements (r01, r02) from 22 [companion statements](KZDec/Paper/Statements.lean). Of the latter, 17 are unconditional supporting results and five (c10, c11, c14, c18, c21) have explicit interfaces. In particular c18 takes generators and c21 uses exact tests. The two compared deductions use neither of these interfaces.
-* The paper treats convergence and affine realization (Theorem 1.1), format bounds (1.3), the Hodge-theoretic period statement (1.5), numerical integration (Proposition 7.1) and effective enumeration (Lemma 7.2). The comparison leaves the upstream geometric, cohomological, analytic and arithmetic constructions to the paper. The separate decisions in 1.4(1)–(3) are outside the comparison.
-* [Verification instructions](README.md) reproduce the build and the checks. The named axiom reports for the solution and companion statements list only `propext`, `Classical.choice` and `Quot.sound`. The hypotheses in the statement file remain inputs regardless of that list.
-* Comparator checks the two exported types and proofs. The standard and paranoid runs use the Lean 4.35.0 toolchain. A separate local run used NanoDa 0.4.32 via Comparator's `external_kernels` in a private copy of the configuration. The shipped configuration names no external binary.
-* Native replay covers the solution and the library. The full export is checked by leanchecker, leanchecker-paranoid, lean4lean, NanoDa, con-leche and con-ron. Two compiler-generated recursion helpers are outside the safe-name export. In full-export replay NanoDa reported a diagnostic while printing axioms and no typechecking errors. The build checks Lean's own axiom reports separately.
+Comparator checks the one exported statement against its proof. Standard and
+paranoid modes use Lean 4.35.0. Standalone NanoDa 0.4.32 can be run separately
+through Comparator's `external_kernels` in a local copy of the configuration.
+The shipped configuration names no external binary. The library and solution
+also support native replay and full export checks with leanchecker,
+leanchecker-paranoid, lean4lean, NanoDa, con-leche and con-ron.

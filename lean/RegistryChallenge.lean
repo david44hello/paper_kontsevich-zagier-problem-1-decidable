@@ -3,20 +3,16 @@ module
 
 public import Mathlib.RingTheory.MvPolynomial.MonomialOrder
 public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Computability.Partrec
-public import Mathlib.ModelTheory.Algebra.Ring.Basic
-public import Mathlib.ModelTheory.Order
-public import Mathlib.ModelTheory.Semantics
 
 /-!
-# From separation to period relations and ordered-field decisions
+# Recovering the reduced Gröbner basis of a period relation ideal
 
-Conditional forms of Theorems 1.2 and 1.4(4). The first recovers the unique reduced
-Gröbner basis from a finite search and rational samples. The second proves computability
-of truth on codes of ordered-ring formulas for a family of real tuples. Separation,
-bounds on individual reduced relations, numerical approximation and effective uniform
-quantifier elimination enter explicitly. The geometric proof of these bounds and the
-construction of the data from raw integrals are outside these comparisons.
+A conditional form of Theorems 1.2 and 7.3. Given bounds on individual
+reduced rows, a covering monic pool, numerical separation and rational
+complex samples, two finite filters recover the unique reduced Gröbner
+basis of the full evaluation kernel. The filters are specified noncomputably.
+The geometric and arithmetic bounds and the construction of these data
+from raw period integrals remain outside the comparison.
 -/
 
 @[expose] public section
@@ -84,41 +80,5 @@ theorem recover_period_relation_basis [Algebra K ℂ]
   sorry
 
 end Relations
-
-open FirstOrder
-
-noncomputable local instance realRing : Language.ring.Structure ℝ :=
-  (FirstOrder.Ring.compatibleRingOfRing ℝ).toStructure
-
-noncomputable local instance realOrder : Language.order.Structure ℝ :=
-  FirstOrder.Language.orderStructure ℝ
-
-/-- Theorems 1.4(4) and 7.4. Take any surjective formula numbering and a computable
-uniform elimination into disjunctions of conjunctions of signed integer polynomials.
-Signs 0, 1, 2 mean negative, zero, positive. For a family of real tuples indexed
-by natural numbers, assume computable exponential separation budgets (at least two
-in base B, with exponent C ≥ 1) and computable integer pairs approximating 3^t
-times each atom value to within one, at every precision t. Truth on pairs of input
-and formula codes is computable. No sign or zero oracle is given. The real tuple
-can list the real and imaginary parts of the period parameters. -/
-theorem computable_period_theory {m : ℕ} (p : ℕ → Fin m → ℝ)
-    (formula : ℕ → (Language.ring.sum Language.order).Formula (Fin m)) (hAll : Function.Surjective formula)
-    (poly : ℕ → MvPolynomial (Fin m) ℤ)
-    (qe : ℕ → List (List (ℕ × ℕ))) (hCompQE : Computable qe)
-    (hQE : ∀ n (x : Fin m → ℝ), (formula n).Realize x ↔
-      ∃ clause ∈ qe n, ∀ a ∈ clause,
-        a.2 = if aeval x (poly a.1) < 0 then 0 else if aeval x (poly a.1) = 0 then 1 else 2)
-    (B : ℕ × ℕ → ℕ) (C : ℕ → ℕ) (hB : ∀ z, 2 ≤ B z) (hC : ∀ i, 1 ≤ C i)
-    (hBudget : Computable fun z : ℕ × ℕ => B z ^ C z.1)
-    (hGap : ∀ i j, aeval (p i) (poly j) ≠ 0 →
-      Real.exp (-((B (i,j) : ℝ) ^ C i)) ≤ |aeval (p i) (poly j)|)
-    (sample : (ℕ × ℕ) × ℕ → ℕ × ℕ) (hComp : Computable sample)
-    (hApprox : ∀ i j (t : ℕ), let s := sample ((i,j), t)
-      |((s.1 : ℝ) - (s.2 : ℝ)) - 3 ^ t * aeval (p i) (poly j)| ≤ 1) :
-    ∃ test : ℕ × ℕ → Bool, Computable test ∧
-      (∀ i n, test (i,n) = true ↔ (formula n).Realize (p i)) ∧
-      ∀ φ : (Language.ring.sum Language.order).Formula (Fin m), ∃ n, formula n = φ ∧
-        ∀ i, test (i,n) = true ↔ φ.Realize (p i) := by
-  sorry
 
 end KZDecRegistry

@@ -3,9 +3,13 @@ module
 
 public import RegistrySolution
 public import KZDec
+public import KZDec.Proofs.PeriodTheory
 
+-- Compared theorem
 #check @KZDecRegistry.recover_period_relation_basis
 #print axioms KZDecRegistry.recover_period_relation_basis
+
+-- Supporting results
 #check @KZDecRegistry.computable_period_theory
 #print axioms KZDecRegistry.computable_period_theory
 

@@ -1,24 +1,22 @@
 version: v0.4
 project:
-  name: >-
-    Recovering reduced Gröbner bases and deciding real period theory from separation bounds
+  name: Recovering the reduced Gröbner basis of a period relation ideal from separated samples
   description: >-
-    Two conditional results connect certified numerical approximations to exact decisions
-    about periods. For complex tuples with degree and finite coefficient bounds on individual
-    reduced relations, a separation bound and sufficiently accurate rational samples let
-    two finite filters recover the unique reduced Gröbner basis of the full relation ideal.
-    No generating set is supplied. For a family of real tuples of fixed arity, computable
-    separation budgets, scaled samples and uniform effective real quantifier elimination
-    yield a computable Boolean decision procedure on pairs of input and formula codes.
-    These adapt Theorems 1.2 and 1.4(4) of Goel. The paper supplies the upstream geometric
-    and arithmetic arguments. The Lean results leave open the construction of these inputs
-    from raw integrals.
+    One conditional theorem adapts the basis recovery step of Theorems 1.2 and 7.3.
+    For a complex tuple, assume degree and finite coefficient bounds on individual
+    reduced relations, a covering monic pool, separation of its nonzero evaluations
+    and sufficiently accurate rational complex samples. Two finite filters recover
+    the unique reduced Gröbner basis of the full evaluation kernel, without a
+    supplied generating set. The Lean definition of these filters is noncomputable.
+    The paper treats convergence and the construction of the bounds and samples
+    from raw integrals. The first-order truth deduction is supporting material
+    outside this comparison.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
 classification:
-  arxiv: [math.AC, math.LO]
-  msc2020: [13P10, 03B25, 11J81]
+  arxiv: [math.AC, math.NT]
+  msc2020: [13P10, 11J81]
 sources:
 - title: "Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable"
   authors: [Dave Goel]
@@ -27,9 +25,9 @@ sources:
   location: https://doi.org/10.5281/zenodo.25163027
   relationship: adapts
   note: >-
-    Version 1.18, Theorems 1.2 and 1.4(4), §§7.3–7.4 and 8.3. Theorem 1.3,
-    Proposition 7.1 and Lemma 7.2 motivate the separation, sampling and search inputs.
-    The proofs change the basis extraction step and the sign algorithm.
+    Version 1.18, Theorems 1.2 and 7.3. Theorem 1.3, Proposition 7.1 and
+    Lemma 7.2 motivate the separation, sampling and search inputs. The proof
+    selects the reduced rows directly after testing the samples.
 - title: Periods
   authors: [Maxim Kontsevich, Don Zagier]
   id: 10.1007/978-3-642-56478-9_39
@@ -37,53 +35,23 @@ sources:
   location: https://doi.org/10.1007/978-3-642-56478-9_39
   relationship: background
   note: Problem 1 asks for an equality algorithm on integral representations.
-- title: A Decision Method for Elementary Algebra and Geometry
-  authors: [Alfred Tarski]
-  type: book
-  location: https://www.ucpress.edu/books/a-decision-method-for-elementary-algebra-and-geometry/epub-pdf
-  relationship: other
-  note: >-
-    Second edition (1951). Real quantifier elimination underlies the all-valuations
-    hypothesis hQE in computable_period_theory.
-- title: Quantifier elimination for real closed fields by cylindrical algebraic decomposition
-  authors: [George E. Collins]
-  type: paper
-  id: 10.1007/3-540-07407-4_17
-  location: https://doi.org/10.1007/3-540-07407-4_17
-  relationship: other
-  note: >-
-    The elimination method cited in §7.4 motivates hCompQE and hQE.
-    The choice of numberings and conversion to lists of sign conditions are additional inputs.
-- title: Algorithms in Real Algebraic Geometry
-  authors: [Saugata Basu, Richard Pollack, Marie-Françoise Roy]
-  type: book
-  id: 10.1007/3-540-33099-2
-  location: https://doi.org/10.1007/3-540-33099-2
-  relationship: other
-  note: >-
-    Second edition (2006), Chapter 14. Algorithmic real quantifier elimination motivates
-    the computable, uniformly correct translation assumed in computable_period_theory.
 related_formalizations:
-- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/022142f674d0f5ce7cf2ac1c4c935026ae82354a/lean
+- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/7e49d39703682d187d9ae4c2885f064938373d7f/lean
   relationship: builds-on
   note: >-
-    Retains the Mathlib library and uses its rational separation lemma C17.
-    The comparison now covers two new deductions beyond the algebraic criteria of that snapshot.
-- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/79bbc3437e774bf7dc3afa0597bb5111a5a1f266/lean_tauceti
-  relationship: other
-  note: >-
-    The separate TauCeti development proves semantic integer-polynomial elimination
-    in another syntax. This package does not import it or infer computability from it.
+    The basis statement and proof are unchanged. This comparison selects
+    basis recovery alone. The separate truth theorem on codes remains in
+    KZDec/Proofs/PeriodTheory.lean as supporting material.
 status:
   completeness: partial
   scope: >-
-    Comparator covers exactly the two conditional results in RegistryChallenge.lean.
-    RegistrySolution.lean proves them using Mathlib and the C17 bound. The two
-    statement placeholders are confined to the Challenge. The solution and KZDec
-    library have no open proofs or custom axioms. The companion library includes 17
-    unconditional supporting declarations and five interface deductions. Its 22 rows
-    are outside this comparison. Theorems 1.1, 1.3 and 1.5 are upstream mathematics.
-    Neither the convergence algorithm nor the full Hodge and height arguments are certified.
+    Comparator checks only KZDecRegistry.recover_period_relation_basis.
+    RegistryChallenge.lean has one intentional statement placeholder.
+    RegistrySolution.lean proves the result with Mathlib polynomial division
+    and the rational separation estimate in KZDec. The solution and library
+    have no open proofs or custom axioms. The other 23 named results audited
+    in PrintAxioms.lean are outside the comparison, including the deduction
+    on first-order truth from supplied effective inputs.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -91,32 +59,31 @@ automation:
   methods:
   - method: agent
     tool_setup: >-
-      Under the author's direction, OpenAI Codex developed the new statements, proofs,
-      packaging and local verification. Google Gemini and OpenAI Codex contributed to
-      the supporting library. Separate OpenAI Codex sessions performed statement audit
-      and cold verification, with separate Google Gemini reading of the mathematical scope.
-      Neither independent role authored these proofs. No human proof review is claimed.
+      Under the author's direction, OpenAI Codex developed the basis theorem,
+      proof and packaging. Google Gemini and OpenAI Codex contributed to
+      the supporting library. Separate OpenAI Codex and Google Gemini sessions
+      checked the statements and scope independently of the proof authors.
+      No human proof review is claimed.
 fidelity:
   divergences: >-
-    The basis result begins with a tuple in ℂ, a field acting on ℂ and a monomial order.
-    The supplied alphabet may require a larger joint size B than the field-filtered
-    enumeration in §7.3. The second filter replaces Buchberger interreduction.
-    The noncomputable Lean definition recover specifies finite tests. No machine coding,
-    effective enumeration, minimal field, primitive element or isolating box is constructed.
-    For first-order truth, direct separation replaces normal forms and repeated refinement.
-    Computability is proved for the supplied codes at fixed arity. No computable map from
-    syntax to codes, quantifier elimination implementation, or encoding of raw integrals
-    is verified. The remaining clauses of Theorem 1.4 are outside this comparison.
-    Novelty of these adaptations is unknown.
+    The theorem starts from a tuple in ℂ, a field acting on ℂ and a monomial order.
+    The supplied finite alphabet can require a larger joint budget B than the
+    field-filtered enumeration in §7.3. A second finite filter replaces
+    interreduction. The definition recover is noncomputable. There is no
+    formalization here of an end-to-end Turing algorithm from raw integrals,
+    effective enumeration, the upstream geometric and arithmetic bounds,
+    a minimal field of definition, primitive element or isolating boxes.
+    The other decisions in Theorem 1.4 are outside the comparison.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI Codex
   - Google Gemini
   notes: >-
-    Separate sessions checked both statements against the published manuscript and read
-    the scope disclosures. Technical checks include a cold build, axiom audit, kernel replay
-    and sandboxed lake comparator in standard, paranoid and standalone NanoDa modes.
+    Separate sessions checked basis recovery against the published manuscript
+    and read the scope disclosures. Technical checks include a cold build,
+    axiom reports, kernel replay and sandboxed lake comparator in standard,
+    paranoid and standalone NanoDa modes.
 alignment:
   namespace: KZDecRegistry
   statements:
@@ -132,19 +99,5 @@ alignment:
       kernel exactly when it equals the output of the rational square test at δ/2
       followed by the head and tail divisibility tests. This includes the empty basis.
     lean: KZDecRegistry.recover_period_relation_basis
-    module: RegistryChallenge
-    status: proved
-  - source: >-
-      Theorems 1.4(4) and 7.4. Fix m and an input-indexed family of real m-tuples.
-      Assume a surjection from naturals onto ordered-ring formulas in m free variables,
-      a numbering of integer polynomials and a computable translation of formula codes
-      into disjunctions of conjunctions of polynomial sign tests valid for every real
-      valuation. For each input i and polynomial code j, assume B(i,j) ≥ 2 and C(i) ≥ 1
-      are natural with computable power budget N = B(i,j)^C(i), nonzero
-      evaluations have absolute value at least exp(-N), and a computable signed pair
-      of naturals approximates 3^t times the evaluation to within one for every natural t.
-      There exists a computable Boolean test on input and formula codes, correct on
-      every pair, with a common code for each formula valid across the whole family.
-    lean: KZDecRegistry.computable_period_theory
     module: RegistryChallenge
     status: proved

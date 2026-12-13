@@ -2,8 +2,7 @@
   "challenge_module": "RegistryChallenge",
   "solution_module": "RegistrySolution",
   "theorem_names": [
-    "KZDecRegistry.recover_period_relation_basis",
-    "KZDecRegistry.computable_period_theory"
+    "KZDecRegistry.recover_period_relation_basis"
   ],
   "definition_names": [],
   "permitted_axioms": [
