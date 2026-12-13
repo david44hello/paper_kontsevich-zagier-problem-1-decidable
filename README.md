@@ -1,27 +1,26 @@
-# Recovering a period relation ideal from separated samples
+# Recovering relation ideals at known height without a separation bound
 
 Dave Goel · [Paper, v1.18](https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18/paper) · [Zenodo](https://doi.org/10.5281/zenodo.25163027) · Lean 4.35.0 and Mathlib
 
-**One conditional theorem is compared.** Given bounds on individual reduced relations,
-a covering monic pool, a gap for its nonzero evaluations and accurate rational complex
-samples, two finite filters recover the unique reduced Gröbner basis of the entire
-relation ideal. No generating set is supplied.
+**The search has a uniform size bound, but its stopping stage does not.**
+This Lean theorem supplements the basis recovery argument of §§7.2–7.3.
+It treats general complex tuples with a known relation-ideal height, degree
+and Mahler-measure certificates for the coefficients of bounded-degree
+reduced rows, and rational complex coordinate samples of error at most
+1/(n+1) at stage n.
 
-This adapts the basis recovery step of Theorems 1.2 and 7.3. The paper treats
-convergence and the construction of the bounds and samples from raw period integrals.
-The Lean definition of the filters is noncomputable. Its proof establishes the
-mathematical correctness of the two tests.
+The proof constructs a finite candidate set before the tuple is chosen.
+At each stage it screens candidates by point evaluation and tests the
+height of the ideal they generate. Every successful stage gives the unique
+reduced Gröbner basis of the full relation ideal. All sufficiently late
+stages succeed. A pair of examples shows why the given bounds alone cannot
+specify when to stop, even in two variables over the rationals.
 
-## Read or check the proof
+[Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [Build instructions](lean/README.md)
 
-[RegistryChallenge.lean](lean/RegistryChallenge.lean) states the result using only
-Mathlib imports. [RegistrySolution.lean](lean/RegistrySolution.lean) proves it.
-The [guide](lean/WHAT_TO_READ.md) explains the algorithm and its assumptions.
-The [verification instructions](lean/README.md) cover the build and comparison.
-
-The [library](lean/KZDec/) includes 22 [companion statements](lean/KZDec/Paper/Statements.lean)
-and a separate [truth test on codes](lean/KZDec/Proofs/PeriodTheory.lean).
-All 23 are supporting material outside the comparison. The [TauCeti development](https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18/lean_tauceti)
-and manuscript remain on the paper tag. This snapshot has no TauCeti dependency.
+The result is a mathematical criterion. The filters are noncomputable Lean
+definitions. The paper gives the separate argument from raw period integrals
+using a transcendence measure. The [supporting library](lean/KZDec/) includes
+23 other audited statements outside the comparison.
 
 Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0. See [LICENSE](LICENSE).

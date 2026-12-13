@@ -33,7 +33,7 @@ if len(expected) != len(set(expected)) or not targets <= set(expected) or set(re
     sys.exit("Missing, duplicate, or unexpected declaration in the axiom report.")
 if any(deps - allowed for deps in reported.values()):
     sys.exit("A declaration depends on an unpermitted axiom.")
-if targets != {"KZDecRegistry.recover_period_relation_basis"}:
+if targets != {"KZDecRegistry.bounded_relation_recovery"}:
     sys.exit("Expected the basis recovery theorem as the sole comparison.")
 print(f"Verified {len(reported)} named axiom reports, including the single compared declaration.")
 PY

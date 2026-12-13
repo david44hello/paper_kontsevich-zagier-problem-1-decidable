@@ -1,17 +1,15 @@
-# Reduced Gröbner basis recovery from certified approximations
+# Recovering relation ideals at known height without a separation bound
 
-[Paper and repository](https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable) · [Proof guide](WHAT_TO_READ.md) · [Formal statements](RegistryChallenge.lean)
+[Paper and repository](https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable) · [Proof guide](WHAT_TO_READ.md) · [Statement](RegistryChallenge.lean)
 
-The sole comparison is `KZDecRegistry.recover_period_relation_basis`, a conditional
-version of the basis recovery step of Theorems 1.2 and 7.3. Given individual row
-bounds, a covering monic pool, numerical separation and rational complex samples,
-the proof derives existence and uniqueness of the reduced Gröbner basis returned
-by two finite filters. The definition of the filters is noncomputable in Lean.
-
-The paper establishes convergence and constructs the inputs from period integrals.
-These steps are outside this comparison. The audit also includes the 22 named
-companion statements and a [separate supporting deduction](KZDec/Proofs/PeriodTheory.lean)
-on coded first-order truth.
+The sole comparison is `KZDecRegistry.bounded_relation_recovery`, a supplement
+to §§7.2–7.3. Given arithmetic bounds on individual reduced rows, the exact
+height of the relation ideal and rational samples in shrinking coordinate
+enclosures, Lean proves a uniform bound on the candidate count, soundness
+of a height test, eventual success and unique reduced basis recovery.
+It also proves arbitrarily long delay at fixed bounds using distinct kernels
+with identical finite sample prefixes. The filters are specified noncomputably.
+The construction of the inputs from period integrals is outside this comparison.
 
 ## How to verify
 

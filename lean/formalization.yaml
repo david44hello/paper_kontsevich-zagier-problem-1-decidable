@@ -1,16 +1,17 @@
 version: v0.4
 project:
-  name: Recovering the reduced Gröbner basis of a period relation ideal from separated samples
+  name: Recovering relation ideals at known height without a separation bound
   description: >-
-    One conditional theorem adapts the basis recovery step of Theorems 1.2 and 7.3.
-    For a complex tuple, assume degree and finite coefficient bounds on individual
-    reduced relations, a covering monic pool, separation of its nonzero evaluations
-    and sufficiently accurate rational complex samples. Two finite filters recover
-    the unique reduced Gröbner basis of the full evaluation kernel, without a
-    supplied generating set. The Lean definition of these filters is noncomputable.
-    The paper treats convergence and the construction of the bounds and samples
-    from raw integrals. The first-order truth deduction is supporting material
-    outside this comparison.
+    How many candidates are needed to recover all polynomial relations, and
+    how many coordinate samples suffice? For general complex tuples with known
+    relation-ideal height and bounded individual reduced rows, Lean constructs
+    a finite search from integer polynomial degree and Mahler measure bounds.
+    A direct test on shrinking rational coordinate samples and a Krull height
+    test recover the unique reduced Gröbner basis. No gap for nonzero evaluations
+    is assumed. The candidate count has a uniform bound. The first successful
+    stage has no uniform bound even for two variables over the rationals with
+    all four parameters fixed at one. This is a mathematical supplement to
+    §§7.2–7.3 of the paper, with noncomputable filters.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -25,9 +26,11 @@ sources:
   location: https://doi.org/10.5281/zenodo.25163027
   relationship: adapts
   note: >-
-    Version 1.18, Theorems 1.2 and 7.3. Theorem 1.3, Proposition 7.1 and
-    Lemma 7.2 motivate the separation, sampling and search inputs. The proof
-    selects the reduced rows directly after testing the samples.
+    Version 1.18, §§7.2–7.3, Lemma 7.2 and Theorem 7.3 (basis recovery in
+    Theorem 1.2). This supplement constructs a bounded search using Mathlib's
+    quantitative Northcott theorem and substitutes a known-height stopping
+    criterion for the separation argument. The delay examples are additional
+    results for general complex tuples.
 - title: Periods
   authors: [Maxim Kontsevich, Don Zagier]
   id: 10.1007/978-3-642-56478-9_39
@@ -36,22 +39,21 @@ sources:
   relationship: background
   note: Problem 1 asks for an equality algorithm on integral representations.
 related_formalizations:
-- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/7e49d39703682d187d9ae4c2885f064938373d7f/lean
+- id: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/3f2380b18e157c1496573d59c1e1f2dd426eb73e/lean
   relationship: builds-on
   note: >-
-    The basis statement and proof are unchanged. This comparison selects
-    basis recovery alone. The separate truth theorem on codes remains in
-    KZDec/Proofs/PeriodTheory.lean as supporting material.
+    Retains the reduced-row characterization and division argument. The
+    candidate construction, size bound, pointwise error estimate, height
+    test and indistinguishable sample prefixes are developed here.
 status:
   completeness: partial
   scope: >-
-    Comparator checks only KZDecRegistry.recover_period_relation_basis.
-    RegistryChallenge.lean has one intentional statement placeholder.
-    RegistrySolution.lean proves the result with Mathlib polynomial division
-    and the rational separation estimate in KZDec. The solution and library
-    have no open proofs or custom axioms. The other 23 named results audited
-    in PrintAxioms.lean are outside the comparison, including the deduction
-    on first-order truth from supplied effective inputs.
+    One comparison, KZDecRegistry.bounded_relation_recovery, includes both
+    conditional recovery and an unconditional family of delay examples.
+    RegistryChallenge.lean has one intentional comparison placeholder.
+    RegistrySolution.lean and the supporting library contain no open proofs
+    or custom axioms. The other 23 named results in the audit are supporting
+    material outside the comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -59,45 +61,58 @@ automation:
   methods:
   - method: agent
     tool_setup: >-
-      Under the author's direction, OpenAI Codex developed the basis theorem,
-      proof and packaging. Google Gemini and OpenAI Codex contributed to
-      the supporting library. Separate OpenAI Codex and Google Gemini sessions
-      checked the statements and scope independently of the proof authors.
-      No human proof review is claimed.
+      Under the author's direction, OpenAI Codex developed the recovery and
+      delay proofs and prepared the package. Google Gemini and OpenAI Codex
+      contributed to the supporting library. Separate OpenAI Codex and Google
+      Gemini sessions checked the statement, proof and scope independently of
+      the authorship sessions. No human proof review is claimed.
 fidelity:
   divergences: >-
-    The theorem starts from a tuple in ℂ, a field acting on ℂ and a monomial order.
-    The supplied finite alphabet can require a larger joint budget B than the
-    field-filtered enumeration in §7.3. A second finite filter replaces
-    interreduction. The definition recover is noncomputable. There is no
-    formalization here of an end-to-end Turing algorithm from raw integrals,
-    effective enumeration, the upstream geometric and arithmetic bounds,
-    a minimal field of definition, primitive element or isolating boxes.
-    The other decisions in Theorem 1.4 are outside the comparison.
+    The statement is a companion generalization. It starts with an embedded
+    coefficient field and uses integer polynomial certificates for coefficients
+    of individual reduced rows. It does not assume a common field-degree bound
+    across those coefficients or use the paper's common-field filter. The exact
+    height of the prime kernel is an additional input. The proof supplies
+    neither that height nor the arithmetic promises from period integrals.
+    The filters use exact real norm comparisons at rational complex centers.
+    The statement establishes mathematical recovery and termination, without
+    a Turing implementation, computation of ideal height, root isolation,
+    enumeration algorithm, convergence test or minimal-field output.
+    The delay examples concern complex tuples over the coefficient field of
+    rationals. No lower bound for any particular period format is asserted.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI Codex
   - Google Gemini
   notes: >-
-    Separate sessions checked basis recovery against the published manuscript
-    and read the scope disclosures. Technical checks include a cold build,
-    axiom reports, kernel replay and sandboxed lake comparator in standard,
-    paranoid and standalone NanoDa modes.
+    Independent sessions reviewed the arithmetic certificates, direct sample
+    test, height criterion and two distinct kernels with identical sample
+    prefixes. They checked the distinction between the supplemental result
+    and the algorithm in the paper.
 alignment:
   namespace: KZDecRegistry
   statements:
   - source: >-
-      Theorems 1.2 and 7.3, basis recovery after convergence. Fix any finite arity, a
-      field K acting on ℂ, a monomial order, naturals B ≥ 2 and C ≥ 1, a finite alphabet
-      in K and a finite monic pool containing all monic polynomials of total degree at most
-      C with supported coefficients in that alphabet. For the complex tuple, every monic
-      relation with divisibility-minimal leading monomial and standard tail must satisfy
-      those degree and coefficient bounds. Every nonzero pool evaluation has modulus at
-      least exp(-B^C). Each rational complex sample has error strictly below δ/4 for
-      δ = 3^(-B^C). Then a finite set is a reduced Gröbner basis of the full evaluation
-      kernel exactly when it equals the output of the rational square test at δ/2
-      followed by the head and tail divisibility tests. This includes the empty basis.
-    lean: KZDecRegistry.recover_period_relation_basis
+      Supplement to §§7.2–7.3. For m variables, a field K acting on ℂ, any
+      monomial order and natural bounds D,d,M, there is an exact finite pool
+      independent of the tuple. It contains precisely the monic polynomials
+      of total degree at most D whose supported coefficients are roots in the
+      chosen embedding of nonzero integer polynomials of degree at most d
+      and Mahler measure at most M. Its size is at most (A+1)^((D+1)^m),
+      with A = d times the product over i from 0 to d of (2 binom(d,i) M + 1).
+      Assume the evaluation kernel at a complex tuple has known height h and
+      each individual monic relation with divisibility-minimal head and standard
+      tail satisfies the degree and coefficient bounds. Rational complex
+      samples c_n have sup distance at most 1/(n+1) from the tuple. At stage n
+      retain each f with norm of f(c_n) at most lip(f, norm(c_0)+2)/(n+1).
+      The ideal they generate has height at most h exactly when it is the kernel.
+      At every such stage the finite head and tail filter gives precisely its
+      unique reduced Gröbner basis. All sufficiently late stages succeed.
+      Conversely, for every monomial order in two variables over ℚ and every
+      N, two admissible complex tuples with D=d=M=h=1 have distinct kernels
+      and valid sample sequences agreeing through N, with both tests of ideal
+      height failing through N for every such exact pool.
+    lean: KZDecRegistry.bounded_relation_recovery
     module: RegistryChallenge
     status: proved

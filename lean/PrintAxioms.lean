@@ -6,8 +6,8 @@ public import KZDec
 public import KZDec.Proofs.PeriodTheory
 
 -- Compared theorem
-#check @KZDecRegistry.recover_period_relation_basis
-#print axioms KZDecRegistry.recover_period_relation_basis
+#check @KZDecRegistry.bounded_relation_recovery
+#print axioms KZDecRegistry.bounded_relation_recovery
 
 -- Supporting results
 #check @KZDecRegistry.computable_period_theory
