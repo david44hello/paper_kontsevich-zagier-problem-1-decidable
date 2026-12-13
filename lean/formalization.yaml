@@ -1,0 +1,195 @@
+version: v0.4
+project:
+  name: >-
+    Complex-to-Real Polynomial Expansion and Evaluation-Kernel Relation-Ideal Criteria
+  description: >-
+    A Lean 4.35.0 pure-Mathlib formalization of two unconditional multivariate-algebraic core
+    theorems used in "Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations
+    Among Periods Are Decidable" (Dave Goel, v1.18, 36 pp.). The standalone Mathlib-only
+    Palomar challenge (lean/RegistryChallenge.lean, two intentional statement placeholders,
+    zero local imports) compares two unconditional theorems against lean/RegistrySolution.lean
+    strictly on Lean's three standard axioms (propext, Classical.choice, Quot.sound):
+    (1) KZDecRegistry.complex_to_real_disjoint_support_expansion (Section 8.1): for the
+    C-algebra substitution T_j |-> U_j + i V_j on MvPolynomial (Fin m) C, proves injectivity,
+    evaluation compatibility at a + i b, the exact disjoint-support binomial coefficient
+    formula on (alpha, beta) exponents, exact total-degree preservation, and the complex
+    coefficient-norm bound ||(complexToRealMap m P).coeff (alpha.mapDomain Sum.inl +
+    beta.mapDomain Sum.inr)|| <= 2^(totalDegree P) * ||P.coeff (alpha + beta)||
+    (2^(totalDegree P) times the corresponding source coefficient norm, without formalizing
+    algebraic-number Weil height or number-field degree transfer); and
+    (2) KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem (Section 8.2(3)-(5)):
+    for the polynomial evaluation kernel I = RingHom.ker (MvPolynomial.aeval p) of an
+    arbitrary tuple p : Fin m -> L over a field extension L / K, proves jointly that I is
+    prime, that when K is algebraically closed (IsAlgClosed K restricted strictly to part (2))
+    p_j is algebraic over K iff X_j - C alpha lies in I for some alpha in K, that any subtuple
+    (p_i)_{i in S} is algebraically independent over K iff no nonzero polynomial in
+    MvPolynomial S K maps into I under rename Subtype.val, and that p_j lies in K(p_S) iff
+    there exist h_0, h_1 in MvPolynomial S K with rename Subtype.val h_1 not in I and
+    rename Subtype.val h_1 * X_j - rename Subtype.val h_0 in I (taking the evaluation kernel
+    directly rather than a computed Groebner basis or decision algorithm). These two compared
+    algebraic results are distinct from the paper's decidability resolution of
+    Kontsevich-Zagier Problem 1, format-uniform transcendence measures, and Hodge-theoretic
+    period equality, which rely on geometric, analytic, Hodge-theoretic, algorithmic, and
+    cited external theorems. The accompanying pure-Mathlib library under lean/KZDec/
+    (KZDec/Deep/ComplexToRealDegreeBound.lean plus 22 proof files in KZDec/Proofs/ feeding
+    KZDec/Paper/Statements.lean, zero open proofs and zero custom axioms) proves 17
+    unconditional supporting declarations (including the c22 non-vacuity witness) alongside 5
+    scoped interface/relative deductions under explicit Prop interfaces. Manuscript files
+    (paper/) and the separate TauCeti companion (lean_tauceti/) published on tag v1.18 are
+    excluded from this pure-Apache-2.0 Mathlib-only snapshot.
+  authors:
+  - Dave Goel
+  license: Apache-2.0
+  responsible_maintainers:
+  - Dave Goel
+classification:
+  arxiv:
+  - math.NT
+  - math.AC
+  msc2020:
+  - 11J81
+  - 13P10
+  - 12F20
+sources:
+- title: "Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable"
+  authors:
+  - Dave Goel
+  id: 10.5281/zenodo.25163027
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25163027
+  relationship: formalizes
+- title: "Periods"
+  authors:
+  - Maxim Kontsevich
+  - Don Zagier
+  id: 10.1007/978-3-642-56478-9_39
+  type: paper
+  location: https://doi.org/10.1007/978-3-642-56478-9_39
+  relationship: background
+- title: "Computing dimension and independent sets for polynomial ideals"
+  authors:
+  - Heinz Kredel
+  - Volker Weispfenning
+  id: 10.1016/S0747-7171(88)80045-2
+  type: paper
+  location: https://doi.org/10.1016/S0747-7171(88)80045-2
+  relationship: background
+- title: "On the equality of periods of Kontsevich-Zagier"
+  authors:
+  - Jacky Cresson
+  - Juan Viu-Sos
+  id: 10.48550/arXiv.1912.01751
+  type: paper
+  location: https://doi.org/10.48550/arXiv.1912.01751
+  relationship: background
+- title: "Computing transcendence and linear relations of 1-periods"
+  authors:
+  - Emre Can Sertöz
+  - Joël Ouaknine
+  - James Worrell
+  id: 10.48550/arXiv.2505.20397
+  type: paper
+  location: https://doi.org/10.48550/arXiv.2505.20397
+  relationship: background
+status:
+  completeness: partial
+  scope: >-
+    Compares two unconditional pure-Mathlib algebraic theorems in lean/RegistryChallenge.lean
+    (two intentional statement placeholders, zero local imports) and lean/RegistrySolution.lean:
+    KZDecRegistry.complex_to_real_disjoint_support_expansion and
+    KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem. All proofs in
+    lean/RegistrySolution.lean and lean/KZDec/ compile with zero warnings, zero open proofs,
+    and strictly Lean's three standard axioms (propext, Classical.choice, Quot.sound). The
+    accompanying library lean/KZDec/ also contains 22 declarations in KZDec/Paper/Statements.lean
+    comprising 17 unconditional supporting rows (c01-c09, c12-c13, c15-c17, c19-c20, plus the
+    c22 non-vacuity witness) and 5 scoped interface/relative deductions (c10, c11, c14, c18,
+    c21) under explicit Prop interfaces (zero custom axioms). Does NOT formalize algorithmic
+    decidability of Kontsevich-Zagier Problem 1, Groebner basis computation, algebraic-number
+    Weil height or number-field degree transfer, global Equation (2.1), Hironaka SNC
+    resolution, Mumford-Tate comparison torsors, nonstandard proof search, or Tarski-Collins
+    quantifier elimination. Manuscript files and the separate TauCeti companion published on
+    tag v1.18 are excluded from this pure-Apache-2.0 Mathlib-only snapshot.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, Google Gemini and OpenAI Codex sessions authored the
+      Lean 4.35.0 pure-Mathlib proof library (lean/KZDec/) and packaged the standalone
+      Palomar challenge, solution, metadata, and pure Apache-2.0 release branch; separate
+      independent OpenAI Codex and Google Gemini sessions (zero Lean code authored for this
+      submission) audited both compared statements against the v1.18 manuscript (public 1,157
+      lines and frozen 1,183 lines) and independently verified the cold build, kernel axiom
+      reports, kernel replay, comparator runs, and negative-control rejection.
+fidelity:
+  divergences: >-
+    (1) Partial paper scope: only two unconditional multivariate-algebraic theorems from
+    Sections 8.1 and 8.2(3)-(5) are compared by lake comparator; the paper's main theorems
+    (Theorems 1.1-1.5: decidability of convergence, resolution of Kontsevich-Zagier Problem 1,
+    format-uniform transcendence measures, decidability of first-order real period arithmetic,
+    and Hodge-theoretic period equality for arbitrary algebraic pairs) rely on geometric,
+    analytic, Hodge-theoretic, algorithmic, and cited external theorems not formalized here.
+    (2) Target-specific scope: complex_to_real_disjoint_support_expansion works over complex
+    polynomial coefficients under T_j |-> U_j + i V_j and establishes injectivity, evaluation
+    at a + i b, the exact disjoint-support binomial coefficient formula, exact totalDegree
+    preservation, and the complex coefficient-norm bound at most 2^(totalDegree P) times the
+    corresponding source coefficient norm ||P.coeff (alpha + beta)||, without formalizing
+    algebraic-number Weil height bounds, number-field degree transfer, or the
+    block-elimination Groebner complexity argument of Section 8.1;
+    relation_ideal_algebraicity_indep_and_field_mem operates on the exact evaluation kernel
+    I = RingHom.ker (MvPolynomial.aeval p) for arbitrary subtuples over a field extension
+    L / K (with IsAlgClosed K restricted to part (2) and nonvanishing denominator h_1 not in I
+    in part (4)), without formalizing Groebner basis computation, Kredel-Weispfenning Krull
+    dimension computation, or univariate GCD extraction in L[T_j].
+    (3) Companion library and excluded files: lean/KZDec/ retains 22 companion declarations
+    in KZDec/Paper/Statements.lean (17 unconditional rows including the c22 non-vacuity
+    witness plus 5 scoped interface/relative deductions, none compared by lean/comparator.json
+    on this branch). Manuscript files (paper/) and the separate TauCeti companion
+    (lean_tauceti/) from tag v1.18 are omitted from this pure-Apache-2.0 Mathlib-only branch.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent statement audit against v1.18 TeX/PDF (public 1,157 lines and frozen 1,183
+    lines) and cold Lean 4.35.0 verification on this pure-Apache-2.0 palomar/v2.01 snapshot
+    (cold scripts/check.sh with zero warnings and zero open proofs across RegistrySolution and
+    KZDec, 24 named standard-only axiom reports including both compared declarations,
+    whole-library kernel replay, sandboxed lake comparator standard and paranoid modes with
+    nanoda and con-ron, and mutated negative-control rejection).
+alignment:
+  namespace: KZDecRegistry
+  statements:
+  - source: >-
+      Section 8.1 (complex-to-real substitution step for Theorem 1.3(1), GitHub tag v1.18 TeX
+      line 1019 / frozen TeX line 1045): Under T_j |-> U_j + i V_j on MvPolynomial (Fin m) C,
+      the map complexToRealMap m is injective, preserves evaluation at a + i b for real tuples
+      a, b, expands distinct monomials into disjoint (alpha, beta) supports with exact
+      coefficient P.coeff (alpha + beta) * i^(sum beta_j) * prod C(alpha_j + beta_j, beta_j),
+      preserves totalDegree exactly, and obeys the complex coefficient-norm bound
+      ||coeff(alpha, beta)|| <= 2^(totalDegree P) * ||P.coeff(alpha + beta)|| (2^(totalDegree P)
+      times the corresponding source coefficient norm; full algebraic-number Weil height and
+      number-field degree transfer remain outside comparison).
+    lean: KZDecRegistry.complex_to_real_disjoint_support_expansion
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Section 8.2(3)-(5) (evaluation-kernel algebraic criteria underlying Theorem 1.4(2)-(3),
+      GitHub tag v1.18 TeX lines 1028-1030 / frozen TeX lines 1054-1056): For an arbitrary tuple
+      p : Fin m -> L over a field extension L / K with evaluation kernel
+      I = RingHom.ker (MvPolynomial.aeval p), I is prime; when K is algebraically closed
+      (restricted to part (2)), p_j is algebraic over K iff X_j - C alpha in I for some
+      alpha in K; any subtuple (p_i)_{i in S} is algebraically independent over K iff no
+      nonzero polynomial in MvPolynomial S K maps into I under rename Subtype.val; and
+      p_j in K(p_S) iff there exist h_0, h_1 in MvPolynomial S K with rename Subtype.val h_1
+      not in I and rename Subtype.val h_1 * X_j - rename Subtype.val h_0 in I (operating on
+      the evaluation kernel directly rather than a computed Groebner basis or algorithm).
+    lean: KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem
+    module: RegistryChallenge
+    status: proved

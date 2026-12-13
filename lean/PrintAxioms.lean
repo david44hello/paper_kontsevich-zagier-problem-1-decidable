@@ -1,7 +1,11 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-import Solution
+public import RegistrySolution
+public import KZDec
+
+#print axioms KZDecRegistry.complex_to_real_disjoint_support_expansion
+#print axioms KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem
 
 #print axioms KZDec.c01_hypograph_tonelli_reduction
 #print axioms KZDec.c02_orthant_convergence_criterion

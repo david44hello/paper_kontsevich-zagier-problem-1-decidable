@@ -28,7 +28,7 @@ public import Mathlib.Data.Nat.Choose.Sum
 # Core Definitions for Decidability of Kontsevich–Zagier Periods
 
 Shared mathematical definitions and transparent interface structures for
-*Kontsevich and Zagier's (2001) Problem 1 Is Solved: All Algebraic Relations Among
+*Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among
 Periods Are Decidable*.
 
 Standalone measure-theoretic, algebraic, linear-algebraic, group-theoretic, combinatorial,

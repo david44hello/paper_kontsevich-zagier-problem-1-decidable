@@ -4,17 +4,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 sha256sum -c FROZEN_STATEMENTS_SHA256SUMS
 set +e
-rg -n -w 'sorry|admit|native_decide|axiom|unsafe|implemented_by|extern|csimp|debug\.skipKernelTC' KZDec.lean KZDec Solution.lean
+rg -n -w 'sorry|admit|native_decide|axiom|unsafe|implemented_by|extern|csimp|debug\.skipKernelTC' KZDec.lean KZDec RegistrySolution.lean PrintAxioms.lean
 rg_rc=$?
 set -e
 if [ "$rg_rc" -ne 1 ]; then
   echo "Banned-word scan failed (rc=$rg_rc)." >&2
   exit 1
 fi
-test "$(rg -c '^  sorry$' Challenge.lean)" = 22
+test "$(rg -c '^  sorry$' RegistryChallenge.lean)" = 2
 lake env lean --version
 lake build
-lake build Challenge Solution
+lake build RegistryChallenge RegistrySolution
 report=$(lake env lean PrintAxioms.lean)
 printf '%s\n' "$report"
 python3 - "$report" <<'PY'

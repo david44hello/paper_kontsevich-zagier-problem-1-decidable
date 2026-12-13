@@ -1,51 +1,32 @@
-# `KZDec` Lean 4 Verification Package
+# `KZDec` — Lean 4.35.0 Pure-Mathlib Formalization (`palomar/v2.01`)
 
-Lean 4 (`v4.35.0`, `module` mode) formalization of 22 supporting theorems and relative
-deductions (`KZDec.c01_*`–`KZDec.c22_*`) for *Kontsevich and Zagier's (2001) Problem 1
-Is Solved: All Algebraic Relations Among Periods Are Decidable*.
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 
-## Layout
+Pure-Mathlib Lean `v4.35.0` (`module` mode) code release pairing:
+- **Standalone Palomar challenge & solution (`RegistryChallenge.lean` / `RegistrySolution.lean`):** `RegistryChallenge.lean` imports only upstream Mathlib (`v4.35.0`, zero local imports) and specifies two unconditional algebraic theorems (`KZDecRegistry.complex_to_real_disjoint_support_expansion` and `KZDecRegistry.relation_ideal_algebraicity_indep_and_field_mem`) matched by `lake comparator` against `RegistrySolution.lean` (which privately imports `KZDec.Deep.ComplexToRealDegreeBound` and `KZDec.Proofs.C20_AlgebraicityFieldMem`) strictly on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Companion pure-Mathlib library (`KZDec/`):** `KZDec/Deep/ComplexToRealDegreeBound.lean` plus `22` proof modules in `KZDec/Proofs/` feeding `KZDec/Paper/Statements.lean` (`17` unconditional declarations including the `c22` non-vacuity witness plus `5` interface/relative deductions `c10`, `c11`, `c14`, `c18`, `c21`; zero custom Lean axioms, zero open proofs in library or solution modules; see `CLAIM_MAP.tsv`).
 
-- `Challenge.lean`: Locked signatures (22 open Comparator stubs) of all 22 target
-  declarations (`c01`–`c22`).
-- `Solution.lean` / `KZDec/Paper/Statements.lean`: Complete proofs matching `Challenge.lean`
-  definitionally with zero placeholders and zero custom postulates.
-- `KZDec/Defs/Basic.lean`: Shared mathematical definitions and transparent interface
-  structures.
-- `KZDec/Proofs/C01_*`–`C22_*`: Modular proof files, one per locked declaration.
-- `PrintAxioms.lean`: Module-mode axiom audit for all 22 solution declarations.
-- `comparator.json`: Offline `lake comparator` specification (`Challenge` vs `Solution`,
-  permitted axioms `["propext", "Classical.choice", "Quot.sound"]`).
-- `CLAIM_MAP.tsv`: Per-declaration mapping to paper sections, cited prior results, and
-  explicitly scoped unformalized geometric/analytic/algorithmic steps.
-- `FROZEN_STATEMENTS_SHA256SUMS`: SHA-256 lock checked automatically by `scripts/check.sh`.
-- `scripts/check.sh`: Verification script (hash lock, banned-word scan, `lake build`, and
-  automated axiom-report verification; reuses existing `.lake/build` artifacts unless run
-  on a fresh checkout).
+These verified algebraic, measure-theoretic, and combinatorial engines are distinct from the paper's decidability resolution of Kontsevich–Zagier Problem 1, format-uniform transcendence measures, and Hodge-theoretic period equality, which rely on geometric, analytic, Hodge-theoretic, algorithmic, and cited external theorems.
 
-## Scope Notes
+## How to Verify
 
-- `c10`, `c11`, and `c21` combine unconditional algebraic/logical cores with deductions on
-  supplied interface inputs (`LogChartModeratenessData`, `TorsorDimensionData`,
-  `FirstOrderPeriodData`).
-- `c14` formalizes finite-stratum exponent maximization with integer size bounds
-  (`B0`, `Bjoint : ℕ`) across an abstract input and polynomial domain; constructing the
-  stratification and extracting per-stratum exponents via proof search (`[OAI-ZP, Lemma 7.1]`)
-  remains outside Lean.
-- `c18` works over any field `K` equipped with `[Algebra K ℂ]` and a finite candidate
-  `Finset`, assuming a generating subset `trueBasis ⊆ superset`, transcendence separation,
-  and certified approximations; it proves `12 ≤ Bsep`, exact vanishing-subset recovery,
-  and ideal generation `Ideal.span S = ker(aeval p)`. Buchberger interreduction from `S`
-  to the unique reduced Gröbner basis over its minimal field remains outside Lean.
-- `c21` formalizes a relative Boolean truth reduction for quantifier-free formulas given
-  supplied exact zero and nonzero-positivity oracles; Turing computability of
-  Tarski–Collins quantifier elimination and numerical oracles remains outside Lean.
-- `c22` exhibits concrete witnesses for every interface structure in `KZDec/Defs/Basic.lean`,
-  including a nontrivial `GroebnerAlgorithmData ℚ 1` instance retaining a nonzero vanishing
-  polynomial (`X 0 - 1`) and rejecting a non-vanishing polynomial (`X 0`) at `p 0 = 1`.
-
-## Build and Audit
+Run from `lean/`:
 
 ```bash
-./scripts/check.sh
+bash scripts/check.sh
+```
+
+Expected success tail:
+```text
+Verified 24 named axiom reports, including all 2 compared declarations.
+```
+
+All proof library and solution modules (`KZDec.lean`, `KZDec/**`, `RegistrySolution.lean`, `PrintAxioms.lean`) build with `0` warnings and `0` open proofs; `RegistryChallenge.lean` intentionally holds `2` statement-side placeholders for `lake comparator` (checksum-pinned alongside `comparator.json` in `FROZEN_STATEMENTS_SHA256SUMS`).
+
+Full independent multi-checker kernel replay and Comparator checks:
+
+```bash
+bash scripts/kernel_replay.sh
+lake comparator
+lake comparator --paranoid
 ```

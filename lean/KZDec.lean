@@ -3,3 +3,4 @@ module
 
 public import KZDec.Defs.Basic
 public import KZDec.Paper.Statements
+public import KZDec.Deep.ComplexToRealDegreeBound

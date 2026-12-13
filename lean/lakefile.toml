@@ -19,9 +19,9 @@ globs = ["KZDec", "KZDec.+"]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
-name = "Challenge"
+name = "RegistryChallenge"
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
-name = "Solution"
+name = "RegistrySolution"
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
