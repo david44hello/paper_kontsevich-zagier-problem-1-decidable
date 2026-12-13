@@ -1,0 +1,1157 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,decorations.markings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{unknownK}{gray}{0.88}
+\definecolor{ruledBefore}{RGB}{236,170,166}
+\definecolor{ruledNow}{RGB}{194,44,40}
+\definecolor{holdsK}{RGB}{32,215,72}
+\definecolor{provedDark}{RGB}{15,122,48}
+\definecolor{curveBlue}{RGB}{24,90,175}
+\definecolor{softBlue}{RGB}{226,237,252}
+\definecolor{softGreen}{RGB}{224,246,230}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{4}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable},
+  pdfauthor={Dave Goel}
+]{hyperref}
+
+\setlist[enumerate]{leftmargin=2em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakthm}{5pt}{5pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakthm}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title[Kontsevich and Zagier's (2001) Problem 1 Solved]{Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable}
+\author{Dave Goel}
+
+\subjclass[2020]{Primary 11J81, 14D07; Secondary 03B25, 11J82, 13P10, 14P10}
+\keywords{Kontsevich--Zagier periods, period relations, Mumford--Tate group, decidability, transcendence measure, Gr\"obner basis, semialgebraic geometry}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 13, 2026. This version: December 13, 2026.
+\end{center}
+\vspace{0.05\baselineskip}
+
+\begin{abstract}
+We solve Kontsevich and Zagier's (2001) Problem~1: for any finite tuple of Kontsevich--Zagier periods from semialgebraic domains and rational or algebraic integrands over $\overline{\mathbb{Q}}\cap\mathbb{R}$ in arbitrary dimensions, an explicit algorithm decides absolute convergence and computes the unique reduced Gr\"obner basis over $\overline{\mathbb{Q}}$ of its full polynomial relation ideal. Consequently, period equality, algebraicity and minimal polynomials, transcendence degree, algebraic independence, field membership, semialgebraic volume ordering, and the complete first-order real ordered-field theory with period constants are all decidable. For every discrete integral format, a computable exponent $C$ gives uniform effective transcendence measures $|P(\mathbf{p})| \ge \exp(-B^C)$ in the joint arithmetic size $B$ and ideal complexity bounds. We also prove the Hodge-theoretic form of Grothendieck's period conjecture---$\overline{\mathbb{Q}}$-descent of the Mumford--Tate comparison torsor and $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y))) = \dim \operatorname{MT}(H^*(X,Y))$---for every separated finite-type algebraic pair $(X,Y)$ over $\overline{\mathbb{Q}}$. To the extent permitted by Lean~4 (Mathlib and TauCeti), these results are formalized in Lean~4.\footnotemark
+\end{abstract}
+\footnotetext{Our proof is formalized in Lean~4 (\texttt{v4.35.0}) using Mathlib and TauCeti, leaving unformalized (a) cited theorems from external papers and (b) global geometric, cohomological-realization, and end-to-end algorithmic parts of our own proof where supporting libraries are not yet built in Mathlib or TauCeti. The pure-Mathlib Lean~4 formalization is independently checked with \texttt{lake comparator} using \texttt{nanoda~0.4.32}, and is accompanied by verified TauCeti modules. Technical scope: in \texttt{lean/}, seventeen supporting algebraic, analytic, measure-theoretic, and algorithmic theorems are proved unconditionally from Lean's three standard axioms alone and five interface deductions are proved relative to supplied hypotheses; in \texttt{lean\_tauceti/}, fifty-nine companion declarations (including uniform integer-coefficient Tarski--Seidenberg quantifier elimination over $\mathbb{R}$, Northcott finiteness, Hilbert's Nullstellensatz, mixed Hodge strictness, and Tannakian Hodge-tensor stabilizer and comparison-torsor cutting) are proved from Lean's three standard axioms, with the headline decision algorithms from raw integrals, global embedded resolution, Hodge-theoretic period realizations, and cited external results remaining outside Lean or entering as explicit hypothesis interfaces. Lean source (\texttt{lean/} and \texttt{lean\_tauceti/}):\\ \url{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18}}
+
+\section{Introduction and main results}\label{sec:1}
+
+\subsection{Overview and main contributions}\label{subsec:1-1}
+
+In their landmark article \emph{Periods}, Kontsevich and Zagier~\cite{KZ01} defined the ring $\mathcal{P} \subset \mathbb{C}$ of effective periods as the set of complex numbers whose real and imaginary parts are values of absolutely convergent integrals of rational functions with rational (equivalently, real algebraic) coefficients over domains in $\mathbb{R}^n$ defined by polynomial inequalities with rational (equivalently, real algebraic) coefficients. Immediately after introducing this ring in \emph{Mathematics Unlimited---2001 and Beyond}, Kontsevich and Zagier posed \textbf{Problem~1}~\cite[\S1.2]{KZ01}: to find an algorithm deciding whether two periods given by explicit integral representations are equal, remarking that it ``looks completely intractable now and may remain so for many years.'' Over the ensuing twenty-five years it has stood as a central open problem in standard expositions of the theory of periods~\cite{HMS17,Wal06}.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+
+\def\mainW{10.20cm}
+\def\mainH{4.30cm}
+\def\infGap{0.42cm}
+\def\infW{0.96cm}
+
+\def\sepCurve{(2,1.737) (3,3.909) (4,6.949) (5,10.857) (6,15.635) (7,21.280) (8,27.795) (9,35.178) (10,43.429) (11,52.550) (11.75,59.96)}
+
+\begin{scope}[shift={(-1.55, 10.62)}]
+  \draw[fill=ruledNow, draw=black!70, thin] (0.00,-0.10) rectangle (0.30,0.12);
+  \node[anchor=west, font=\scriptsize] at (0.36,0.01) {Newly ruled out for nonzero $P(\mathbf{p})$ (Thm.\ 1.3)};
+  \draw[fill=unknownK, draw=black!55, thin] (7.05,-0.10) rectangle (7.35,0.12);
+  \node[anchor=west, font=\scriptsize] at (7.41,0.01) {Open (nonzero $|P(\mathbf{p})|$)};
+  \node[star, star points=5, star point ratio=2.25, fill=holdsK, draw=black, line width=0.65pt, inner sep=1.9pt] at (11.15,0.01) {};
+  \node[anchor=west, font=\scriptsize] at (11.42,0.01) {Exact zero $P(\mathbf{p})=0$};
+\end{scope}
+
+\node[anchor=south west, font=\footnotesize\bfseries] at (0, 9.84cm) {(a) Before this paper: no general gap for $P(\mathbf{p})\neq 0$};
+\node[anchor=south, font=\scriptsize\bfseries, text=black!80] at (11.10cm, 9.85cm) {slice at $B=8$};
+
+\begin{axis}[
+  name=pF1before, at={(0, 5.45cm)}, anchor=south west,
+  scale only axis, width=\mainW, height=\mainH,
+  xmin=2, xmax=12, ymin=0, ymax=66.5,
+  xtick={2,4,6,8,10,12}, xticklabels=\empty, xtick pos=bottom,
+  ytick={0,15,30,45,60}, ytick pos=left, tick align=outside,
+  ylabel={zero-proximity $\log_{10}(1/|P(\mathbf{p})|)$},
+  ylabel style={font=\scriptsize, yshift=-2pt},
+  tick label style={font=\scriptsize},
+  axis background/.style={fill=unknownK},
+  axis on top=true,
+]
+  \fill[white] (axis cs:2,60) rectangle (axis cs:12,66.5);
+  \draw[dashed, black!55, thin] (axis cs:2,60) -- (axis cs:12,60);
+
+  \node[font=\footnotesize\bfseries, text=black!85, align=center] at (axis cs:7.0,32.0) {Open before this paper (no computable lower bound)\\[1pt]{\scriptsize Nonzero $P(\mathbf{p})$ can lie arbitrarily close to $0$ (no threshold $\tau$)}\\[-1pt]{\tiny (Prior algorithms: $1$-periods via Baker~\cite{SOW25}; quartic K3 separation~\cite{LS23})}};
+
+  \node[font=\scriptsize, text=black!75, anchor=east] at (axis cs:11.8,63.2) {exact zero $P(\mathbf{p})=0$ ($\to\infty$)};
+\end{axis}
+
+\begin{axis}[
+  name=iF1before, at={(pF1before.south east)}, xshift=\infGap, anchor=south west,
+  scale only axis, width=\infW, height=\mainH,
+  xmin=0, xmax=1, ymin=0, ymax=66.5,
+  xtick=\empty, ytick=\empty,
+  axis on top=true, clip=false,
+]
+  \fill[unknownK] (axis cs:0,0) rectangle (axis cs:1,60);
+  \fill[white] (axis cs:0,60) rectangle (axis cs:1,66.5);
+  \draw[dashed, black!55, thin] (axis cs:0,60) -- (axis cs:1,60);
+
+  \node[font=\scriptsize, anchor=west, align=left, text=black!85] at (axis cs:1.14,30.0) {No gap:\\[-1pt]cannot tell\\[-1pt]$0$ vs.\ tiny};
+  \node[font=\scriptsize, anchor=west, text=black!75] at (axis cs:1.14,63.2) {$P(\mathbf{p})=0$};
+\end{axis}
+
+\node[anchor=south west, font=\footnotesize\bfseries] at (0, 4.59cm) {(b) After this paper: computable gap $|P(\mathbf{p})|\ge \exp(-B^C)$};
+\node[anchor=south, font=\scriptsize\bfseries, text=black!80] at (11.10cm, 4.60cm) {slice at $B=8$};
+
+\begin{axis}[
+  name=pF1after, at={(0, 0.16cm)}, anchor=south west,
+  scale only axis, width=\mainW, height=\mainH,
+  xmin=2, xmax=12, ymin=0, ymax=66.5,
+  xtick={2,4,6,8,10,12}, xtick pos=bottom,
+  ytick={0,15,30,45,60}, ytick pos=left, tick align=outside,
+  xlabel={joint arithmetic size $B$ (Def.~\ref{def:1-2}; schematic $C=2$)},
+  ylabel={zero-proximity $\log_{10}(1/|P(\mathbf{p})|)$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\scriptsize, yshift=-2pt},
+  tick label style={font=\scriptsize},
+  axis background/.style={fill=unknownK},
+  axis on top=true,
+]
+  \addplot[draw=none, fill=ruledNow] coordinates {\sepCurve} -- (axis cs:12,60) -- (axis cs:2,60) -- cycle;
+
+  \fill[white] (axis cs:2,60) rectangle (axis cs:12,66.5);
+  \draw[thick, black] (axis cs:2,60) -- (axis cs:12,60);
+
+  \addplot[thick, black] coordinates {\sepCurve};
+
+  \draw[dashed, black!65, semithick] (axis cs:8,0) -- (axis cs:8,27.795);
+  \fill[black] (axis cs:8,27.795) circle (1.8pt);
+  \node[font=\scriptsize\bfseries, anchor=east, fill=unknownK, inner sep=1.2pt] at (axis cs:7.82,5.5) {$B=8$};
+
+  \node[font=\footnotesize\bfseries, text=white, anchor=west, align=left] at (axis cs:2.35,45.8) {Newly ruled out for all $P(\mathbf{p})\neq 0$\\[-1pt]{\scriptsize Decision moat: $|P(\mathbf{p})|\ge \exp(-B^C)$}\\[-1pt]{\tiny Format-uniform $C = C(\Phi,\prec)$ (Thm.\ 1.3(1))}};
+
+  \node[font=\scriptsize, anchor=east, align=left, fill=white, fill opacity=0.95, text opacity=1, inner sep=1.8pt, rounded corners=1pt] (bndLbl) at (axis cs:11.82,12.2) {Nonzero $P(\mathbf{p})$ lies below\\[-1pt]$\log_{10}(1/|P|)\le (\log_{10} e)\,B^C$};
+  \draw[-{Stealth[length=4pt]}, thin, black] (axis cs:9.85,18.2) -- (axis cs:9.85,42.1);
+
+  \node[font=\scriptsize\bfseries, text=provedDark, anchor=east] at (axis cs:11.8,63.2) {exact zero $P(\mathbf{p})=0$ (isolated by moat)};
+\end{axis}
+
+\begin{axis}[
+  name=iF1after, at={(pF1after.south east)}, xshift=\infGap, anchor=south west,
+  scale only axis, width=\infW, height=\mainH,
+  xmin=0, xmax=1, ymin=0, ymax=66.5,
+  xtick={0.5}, xticklabels={decision}, xticklabel style={font=\scriptsize}, xtick pos=bottom, tick align=outside,
+  ytick=\empty,
+  axis on top=true, clip=false,
+]
+  \fill[unknownK] (axis cs:0,0) rectangle (axis cs:1,28);
+  \fill[ruledNow] (axis cs:0,28) rectangle (axis cs:1,60);
+  \fill[white] (axis cs:0,60) rectangle (axis cs:1,66.5);
+  \draw[thick, black] (axis cs:0,28) -- (axis cs:1,28);
+  \draw[thick, black] (axis cs:0,60) -- (axis cs:1,60);
+
+  \node[star, star points=5, star point ratio=2.25, fill=white, draw=white, line width=1.4pt, inner sep=2.5pt] at (axis cs:0.5,63.2) {};
+  \node[star, star points=5, star point ratio=2.25, fill=holdsK, draw=black, line width=0.75pt, inner sep=2.0pt] at (axis cs:0.5,63.2) {};
+
+  \node[font=\scriptsize\bfseries, anchor=west, align=left, text=provedDark] at (axis cs:1.14,63.0) {$P(\mathbf{p})=0$\\[-1pt]{\tiny\color{black}(exact zero)}};
+  \node[font=\scriptsize, anchor=west, align=left] at (axis cs:1.14,44.0) {Forbidden\\[-1pt]moat};
+  \node[font=\scriptsize, anchor=west, align=left, text=black!85] at (axis cs:1.14,14.0) {Nonzero:\\[1.5pt]$\ge e^{-B^C}$};
+\end{axis}
+
+\draw[thin] ([xshift=0.14cm, yshift=-3pt]pF1after.south east) -- ([xshift=0.21cm, yshift=3pt]pF1after.south east);
+\draw[thin] ([xshift=0.22cm, yshift=-3pt]pF1after.south east) -- ([xshift=0.29cm, yshift=3pt]pF1after.south east);
+
+\node[anchor=north, draw=curveBlue!55, fill=softBlue, rounded corners=2pt, inner sep=4pt, text width=14.45cm, align=center, font=\scriptsize] at (5.95cm, -1.05cm) {\textbf{Five-theorem cascade:} \textbf{Thm.~\ref{thm:1-1}} (convergence \& smooth affine reduction) $+$ \textbf{Thm.~\ref{thm:1-5}} (Hodge-theoretic Grothendieck period conjecture) $\;\longrightarrow\;$ \textbf{Thm.~\ref{thm:1-3}} (this decision moat) $\;\longrightarrow\;$ \textbf{Thm.~\ref{thm:1-2}} (KZ Problem~1 \& full Gr\"obner basis) $+$ \textbf{Thm.~\ref{thm:1-4}} (full first-order real period theory)};
+
+\end{tikzpicture}
+\caption{Format-uniform polynomial transcendence measure, zero-separation decision moat, and five-theorem cascade for numerical Kontsevich--Zagier periods $\mathbf{p}=(p_1,\dots,p_m)$ of fixed discrete format $\Phi$, plotted on identical axes before and after this paper (vertical axis: zero-proximity depth $\log_{10}(1/|P(\mathbf{p})|)$ for polynomials $P\in\overline{\mathbb{Q}}[T_1,\dots,T_m]$ of joint arithmetic size $B$; schematic exponent $C=2$). \textbf{(a)~Before this paper:} beyond $1$-periods~\cite{SOW25} and quartic K3 separation~\cite{LS23}, no computable lower bound separated nonzero values $P(\mathbf{p})\neq 0$ from $0$ (open grey), blocking certified zero testing. \textbf{(b)~After this paper:} Theorem~\ref{thm:1-3}(1)---driven by smooth affine reduction (Theorem~\ref{thm:1-1}) and the Hodge-theoretic Grothendieck period conjecture (Theorem~\ref{thm:1-5})---rules out the entire upper crimson region $\log_{10}(1/|P(\mathbf{p})|)>(\log_{10} e)\,B^C$ for every $P(\mathbf{p})\neq 0$, opening a computable decision moat at every joint size $B$ (right strip: illustrative slice at $B=8$, height $(\log_{10} e)\,8^2 \approx 27.8$); applying this bound at the Northcott upper bound $B_{\mathrm{sep}}$ gives the rational threshold $\tau = 3^{-B_{\mathrm{sep}}^C} < \exp(-B_{\mathrm{sep}}^C)$ that cleanly isolates $P(\mathbf{p})=0$ (green star) via certified numerical integration to precision $\tau/4$ (Proposition~\ref{pro:7-1}), computes the full reduced Gr\"obner basis of $I_{\overline{\mathbb{Q}}}(\mathbf{p})$ (Theorem~\ref{thm:1-2}), and decides the full first-order real period theory $\mathrm{Th}(\mathbb{R};+,\cdot,<,\operatorname{Re}\mathbf{p},\operatorname{Im}\mathbf{p})$ (Theorem~\ref{thm:1-4}).}
+\label{fig:separation}
+\end{figure}
+
+It is a classical folklore observation that if Kontsevich and Zagier's formal Period Conjecture~\cite[Conjecture~1]{KZ01} were known, pairwise period equality would be semi-decidable in both directions (enumerating finite sequences of formal integral moves to certify equality while refining numerical enclosures to certify inequality). Without that conjecture, however, Problem~1 remained open beyond restricted settings---notably transcendence and linear relations among $1$-periods via abelian motives and Baker's theorem~\cite{SOW25}, and numerical separation of periods of quartic K3 surfaces~\cite{LS23}. In this paper we resolve Kontsevich and Zagier's Problem~1 directly, without invoking the formal Period Conjecture, and establish five interlocking main theorems: we decide absolute convergence of arbitrary semialgebraic period integrals and reduce them constructively to top cohomology of smooth affine varieties (Theorem~\ref{thm:1-1}); compute a canonical generating set for the \textbf{entire} ideal of polynomial relations over $\overline{\mathbb{Q}}$ among arbitrary finite tuples of numerical periods in arbitrary dimensions (Theorem~\ref{thm:1-2}); establish format-uniform effective polynomial transcendence measures and ideal complexity bounds (Theorem~\ref{thm:1-3}); prove decidability of semialgebraic volume ordering and the full first-order real ordered-field theory with period constants (Theorem~\ref{thm:1-4}); and prove the Hodge-theoretic form of Grothendieck's period conjecture---including $\overline{\mathbb{Q}}$-descent of the Mumford--Tate comparison torsor and exact equality $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y))) = \dim\operatorname{MT}(H^*(X,Y))$---for every separated finite-type algebraic pair $(X,Y)$ over $\overline{\mathbb{Q}}$, uniformly recovering algebraic independence of $(\pi,\log 2)$, $(\pi,\zeta(3))$, and $\operatorname{trdeg}=4$ for non-CM elliptic curves alongside arbitrary higher-weight varieties (Theorem~\ref{thm:1-5}).
+
+\begin{table}[!t]
+\centering
+\caption{Prior state of the art versus the results of this paper for Kontsevich--Zagier periods and algebraic pairs.}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{Prior state of the art} & \textbf{This paper} \\
+\midrule
+Kontsevich--Zagier (2001) Problem~1 \& full relation ideal &
+Open in general beyond $1$-periods~\cite{SOW25} and quartic K3 separation~\cite{LS23} &
+Decides convergence and computes the unique reduced Gr\"obner basis of $I_{\overline{\mathbb{Q}}}(\mathbf{p})$ in arbitrary dimensions (Theorems~\ref{thm:1-1}, \ref{thm:1-2}) \\
+\addlinespace[3pt]
+First-order real period theory \& volume ordering &
+Open beyond algebraic numbers (Tarski~\cite{Tar51}) and $1$-periods~\cite{SOW25} &
+Complete decidability of $\mathrm{Th}(\mathbb{R};+,\cdot,<,\operatorname{Re}\mathbf{p},\operatorname{Im}\mathbf{p})$, real/complex polynomial systems with period coefficients, volume ordering, transcendence bases, and field membership (Theorem~\ref{thm:1-4}) \\
+\addlinespace[3pt]
+Polynomial transcendence measures for periods &
+Baker-type linear forms ($1$-periods); no general higher-dimensional bound &
+Format-uniform computable $C(\Phi,\prec)$ giving $|P(\mathbf{p})|\ge\exp(-B^C)$ and ideal complexity $\le B_0^C$ across all varying coefficients (Theorem~\ref{thm:1-3}) \\
+\addlinespace[3pt]
+Smooth affine period presentation \& convergence &
+Abstract comparisons~\cite{BB03,Hub22,HMS17}; no general convergence decision &
+Constructive SNC orthant convergence test, sum-of-squares polar removal, and circle-collapse suspension $u_j v_j = s_j$ (Theorem~\ref{thm:1-1}) \\
+\addlinespace[3pt]
+Hodge-theoretic Grothendieck period conjecture \& MT-torsor descent &
+Relative case over transcendental bases~\cite{LL26}; K3/HK~\cite{Des26}; $1$-motives~\cite{LL26b}; fixed PG systems~\cite{OAI-ZP} &
+Smooth affine PG realization of all $H^q(X,Y)$, $\overline{\mathbb{Q}}$-descent $(Z_c)_{\mathbb{C}}=c\cdot\operatorname{MT}_{\mathbb{C}}$, and exact $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y)))=\dim\operatorname{MT}(H^*(X,Y))$ for every separated finite-type pair $(X,Y)/\overline{\mathbb{Q}}$ (Theorem~\ref{thm:1-5}) \\
+\addlinespace[3pt]
+Classical transcendence specializations &
+$1$-motive and mixed Tate cases~\cite{Goe26m,Goe26e,LL26b}; general pairs open &
+Uniformly recovers algebraic independence of $(\pi,\log 2)$ and $(\pi,\zeta(3))$ and exact $\operatorname{trdeg}=4$ for every non-CM elliptic curve over $\overline{\mathbb{Q}}$, alongside arbitrary higher-weight pairs (Theorem~\ref{thm:1-5}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our main results are as follows:
+\begin{itemize}
+\item \textbf{Decidability of absolute convergence and constructive reduction to smooth affine top cohomology (Theorem~\ref{thm:1-1}):} For any raw Kontsevich--Zagier integral datum $\mathcal{I} = (n, G, f)$ in arbitrary dimension $n \ge 1$ over $k_{\mathbb{R}} = \overline{\mathbb{Q}} \cap \mathbb{R}$ (allowing unbounded semialgebraic domains, rational or algebraic integrands, and boundary poles), an explicit algebraic and semialgebraic procedure decides whether $\int_G |f(x)|\,dx < \infty$. Whenever convergent, it constructs a finite signed collection of smooth connected affine varieties $R_\nu$ over $k_{\mathbb{R}}$ of dimensions $N_\nu = n_\nu + c_\nu$ (each equipped with a smooth projective simple normal crossings compactification $\overline{R}_\nu$), regular algebraic top forms $\Omega_\nu \in \Gamma(R_\nu, \Omega^{N_\nu}_{R_\nu/k_{\mathbb{R}}})$, and closed oriented compact semialgebraic $N_\nu$-cycles $\widetilde{\Gamma}_\nu \subset R_\nu(\mathbb{C})$ such that $\int_G f(x)\,dx = \sum_\nu \varepsilon_\nu (2\pi i)^{-c_\nu} \int_{\widetilde{\Gamma}_\nu} \Omega_\nu$ (Figure~\ref{fig:suspension} in Section~\ref{sec:2}).
+\item \textbf{Resolution of Kontsevich--Zagier Problem~1 and full relation ideal computation (Theorem~\ref{thm:1-2}):} For any finite tuple of convergent Kontsevich--Zagier integral data defining numerical periods $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{C}^m$ and any fixed effective monomial order $\prec$ (such as lexicographic or degree reverse lexicographic order, given by a finite integer matrix), an explicit Turing algorithm computes the unique reduced Gr\"obner basis over $\overline{\mathbb{Q}}$ of the full polynomial relation ideal $I_{\overline{\mathbb{Q}}}(\mathbf{p}) = \{P \in \overline{\mathbb{Q}}[T_1, \dots, T_m] : P(p_1, \dots, p_m) = 0\}$.
+\item \textbf{Format-uniform effective polynomial transcendence measures and ideal complexity bounds (Theorem~\ref{thm:1-3}):} For any fixed discrete integral format $\Phi$ (fixing the tuple length, ambient dimensions, and counts and degrees of defining polynomials while allowing all real algebraic coefficients to vary arbitrarily) and fixed effective monomial order $\prec$, there is a computable integer $C = C(\Phi, \prec) \ge 1$ such that, for every convergent real tuple $\mathbf{p}$ of format $\Phi$ and every polynomial $P \in \overline{\mathbb{Q}}[T_1, \dots, T_m]$ with $P(\mathbf{p}) \neq 0$,
+\[
+|P(p_1, \dots, p_m)| \;\ge\; \exp(-B^C),
+\]
+and the unique reduced Gr\"obner basis of $I_{\overline{\mathbb{Q}}}(\mathbf{p})$ has total degree at most $C$ and coefficients lying in a single number field of absolute degree at most $B_0^C$ with absolute logarithmic Weil heights at most $B_0^C$, where $B_0 \ge 2$ (respectively $B \ge 2$) bounds the common number-field degree and logarithmic heights of the input integral coefficients (respectively also $\deg P$ and the coefficients of $P$); for complex tuples of real format $\Phi_{\mathrm{real}}$, the transcendence measure holds with $C_{\mathbb{C}} = 2 C(\Phi_{\mathrm{real}}, \prec)$ (Figure~\ref{fig:separation}).
+\item \textbf{Decidability of semialgebraic volume ordering and the full first-order real period theory (Theorem~\ref{thm:1-4}):} For any convergent tuple $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{C}^m$, equality, strict inequality and ordering of real periods and semialgebraic volumes, algebraicity and exact minimal polynomials, exact transcendence degree, algebraic independence, field membership, and truth of every first-order sentence in the ordered-field language $\mathrm{Th}(\mathbb{R}; +, \cdot, <, \operatorname{Re} p_1, \operatorname{Im} p_1, \dots, \operatorname{Re} p_m, \operatorname{Im} p_m)$ are all decidable.
+\item \textbf{Hodge-theoretic Grothendieck period conjecture for arbitrary algebraic pairs (Theorem~\ref{thm:1-5}):} For every separated finite-type pair $(X, Y)$ over $\overline{\mathbb{Q}}$ with $Y \subset X$ closed and every cohomological degree $q \ge 0$, we realize $H^q(X, Y)$ as a compatible subquotient (in Betti, algebraic de Rham, and $2$-adic \'etale realizations) of a finite direct sum of top cohomologies of smooth affine varieties, and prove that the Zariski closure over $\overline{\mathbb{Q}}$ of the Betti--de Rham comparison isomorphism $c$ of $H^q(X, Y)$ inside $\operatorname{Isom}(V_B, V_{\mathrm{dR}})$ becomes equal after extension of scalars to $\mathbb{C}$ to the Mumford--Tate orbit $c \cdot \operatorname{MT}(H^q(X, Y))_{\mathbb{C}}$ (which therefore descends to $\overline{\mathbb{Q}}$), yielding the Hodge-theoretic form of Grothendieck's period conjecture $\operatorname{trdeg}_{\overline{\mathbb{Q}}} \overline{\mathbb{Q}}(P(H^*(X, Y))) = \dim \operatorname{MT}(H^*(X, Y))$ for all mixed Hodge structures coming from algebraic pairs over $\overline{\mathbb{Q}}$. As illustrative classical specializations (which also follow in the $1$-motive and mixed Tate settings from contemporary work~\cite{Goe26m,Goe26e,LL26b}), this uniformly recovers the algebraic independence of $\pi$ and $\log 2$ (via the nonsplit Kummer mixed Hodge structure on $H^1(\mathbb{G}_m, \{1, 2\})$), of $\pi$ and $\zeta(3)$, and exact transcendence degree $4$ for periods and quasi-periods of every non-CM elliptic curve over $\overline{\mathbb{Q}}$ alongside arbitrary higher-weight pairs $(X, Y)/\overline{\mathbb{Q}}$.
+\end{itemize}
+
+\subsection{Notation, encodings, and formal definitions}\label{subsec:1-2}
+
+Throughout this paper, we fix an embedding $k := \overline{\mathbb{Q}} \subset \mathbb{C}$ and write $k_{\mathbb{R}} := \overline{\mathbb{Q}} \cap \mathbb{R}$ for the field of real algebraic numbers, $\theta := 2\pi i$, and $\mathcal{P} \subset \mathbb{C}$ for the Kontsevich--Zagier ring of effective periods. Every algebraic number $\alpha \in k$ is encoded explicitly by its monic minimal polynomial $m_\alpha \in \mathbb{Q}[X]$ together with a rational isolating box in $\mathbb{C}$ (or an isolating rational interval in $\mathbb{R}$ when $\alpha \in k_{\mathbb{R}}$) containing $\alpha$ as its unique root of $m_\alpha$. For an algebraic number $\alpha \in k$ lying in a number field $K$, we write $h(\alpha) = \frac{1}{[K:\mathbb{Q}]} \sum_{v \in M_K} [K_v : \mathbb{Q}_v] \log \max(1, |\alpha|_v)$ for its absolute logarithmic Weil height; for a finite list of algebraic numbers or polynomial coefficients, we take the maximum of $h(\cdot)$ over all entries (equivalently, affine projective height up to a linear factor).
+
+\begin{definition}[Raw Kontsevich--Zagier integral datum]\label{def:1-1}
+A \emph{real raw Kontsevich--Zagier integral datum} is a triple $\mathcal{I} = (n, G, f)$ consisting of:
+\begin{enumerate}
+\item an ambient dimension $n \in \mathbb{Z}_{\ge 1}$;
+\item a semialgebraic subset $G \subset \mathbb{R}^n$ specified by a finite Boolean combination of polynomial inequalities $q_\alpha(x) > 0$, $q_\alpha(x) \ge 0$, and $q_\alpha(x) = 0$ with $q_\alpha \in k_{\mathbb{R}}[x_1, \dots, x_n]$; and
+\item a real-valued rational function $f(x) = a(x)/b(x)$ with $a, b \in k_{\mathbb{R}}[x_1, \dots, x_n]$, $b \not\equiv 0$ on any full-dimensional component of $G$ (more generally, an algebraic function on $G$ specified by its semialgebraic graph $\Gamma_f \subset G \times \mathbb{R}$ defined by polynomials over $k_{\mathbb{R}}$).
+\end{enumerate}
+\end{definition}
+
+A \emph{complex raw Kontsevich--Zagier integral datum} is a pair $(\mathcal{I}_{\mathrm{Re}}, \mathcal{I}_{\mathrm{Im}})$ of real raw data, representing $p = \int_{G_{\mathrm{Re}}} f_{\mathrm{Re}}(x)\,dx + i \int_{G_{\mathrm{Im}}} f_{\mathrm{Im}}(y)\,dy$ whenever both real integrals converge absolutely (with respect to Lebesgue measure $dx = dx_1 \cdots dx_n$).
+
+Note that every effective period $p \in \mathcal{P}$ admits such a representation (by~\cite[\S1.1]{KZ01}, extending coefficients from $\mathbb{Q}$ to $k_{\mathbb{R}}$ does not enlarge $\mathcal{P}$), and any algebraic integrand $f$ defined by a semialgebraic graph over $k_{\mathbb{R}}$ reduces immediately via its strict positive and negative hypographs to signed volumes of semialgebraic sets in $\mathbb{R}^{n+1}$ (Section 2.1 and Section 8.1).
+
+\begin{definition}[Discrete integral format and arithmetic size]\label{def:1-2}
+A \emph{discrete integral format} is a tuple
+\[
+\Phi \;=\; \bigl(m;\, (n_j, r_j, d_j)_{j=1}^m\bigr)
+\]
+of positive integers specifying $m$ real raw integral data $\mathcal{I}_j = (n_j, G_j, f_j)$ ($1 \le j \le m$) such that, for each $j$, the semialgebraic formula for $G_j$ and the integrand $f_j$ (either numerator and denominator polynomials of a rational function or defining polynomials of an algebraic graph) involve at most $r_j$ polynomials in $k_{\mathbb{R}}[x_1, \dots, x_{n_j}]$ (respectively $k_{\mathbb{R}}[x_1, \dots, x_{n_j}, y]$) of total degree at most $d_j$ and a prescribed Boolean truth table on the sign vectors of up to $r_j$ polynomials (since there are only finitely many Boolean truth tables on sign vectors of up to $r_j$ polynomials, fixing $\Phi$ allows taking the maximum over all such truth tables).
+\end{definition}
+
+Given a tuple $\boldsymbol{\mathcal{I}} = (\mathcal{I}_1, \dots, \mathcal{I}_m)$ of format $\Phi$, we define its \emph{input arithmetic size} $B_0(\boldsymbol{\mathcal{I}}) \ge 2$ to be the maximum of $2$, the absolute degree $[K_0 : \mathbb{Q}]$ of the smallest common number field $K_0 \subset k_{\mathbb{R}}$ containing all coefficients of all polynomials appearing in $\boldsymbol{\mathcal{I}}$, and $\max_\alpha h(\alpha)$ over all those coefficients. Given also a polynomial $P \in k[T_1, \dots, T_m]$, we define the \emph{joint arithmetic size} $B(\boldsymbol{\mathcal{I}}, P) \ge 2$ to be the maximum of $2$, $\deg P$, the absolute degree $[K : \mathbb{Q}]$ of the smallest common number field $K \subset k$ containing all coefficients of $\boldsymbol{\mathcal{I}}$ and $P$, and the maximum absolute logarithmic Weil height of all coefficients of $\boldsymbol{\mathcal{I}}$ and $P$.
+
+\emph{(Remark on the single common field requirement.)} Bounding individual algebraic degrees yields a product bound on the compositum degree, but that product can grow exponentially in the number of coefficients of $P$ (which itself grows with $\deg P$). Measuring $[K:\mathbb{Q}]$ for a single common number field containing all coefficients of $\boldsymbol{\mathcal{I}}$ (and $P$) is therefore essential for the uniform height and separation bounds in Theorem 1.3.
+
+\subsection{Statements of the main theorems}\label{subsec:1-3}
+
+\begin{theorem}[Decidability of absolute convergence and smooth affine suspension]\label{thm:1-1}
+There is an explicit algorithm that, given any real raw Kontsevich--Zagier integral datum $\mathcal{I} = (n, G, f)$ over $k_{\mathbb{R}}$, decides whether the integral $\int_G |f(x)|\,dx$ converges. Whenever it converges, the algorithm produces a finite collection of triples $(R_\nu, \Omega_\nu, \widetilde{\Gamma}_\nu)$ together with signs $\varepsilon_\nu \in \{+1, -1\}$ and integers $c_\nu \ge 0$ such that:
+\begin{enumerate}
+\item each $R_\nu$ is a smooth connected affine algebraic variety over $k_{\mathbb{R}}$ of dimension $N_\nu = n_\nu + c_\nu$ equipped with an explicit smooth projective compactification $\overline{R}_\nu$ whose boundary $\overline{R}_\nu \setminus R_\nu$ is a strict simple normal crossings divisor;
+\item each $\Omega_\nu \in \Gamma(R_\nu, \Omega^{N_\nu}_{R_\nu/k_{\mathbb{R}}})$ is an everywhere-regular algebraic top differential form on $R_\nu$;
+\item each $\widetilde{\Gamma}_\nu \subset R_\nu(\mathbb{C})$ is an explicit closed oriented compact semialgebraic $N_\nu$-cycle (defining an absolute homology class $[\widetilde{\Gamma}_\nu] \in H_{N_\nu}(R_\nu(\mathbb{C}), \mathbb{Z})$); and
+\item the numerical value of the integral satisfies the exact identity
+\[
+\int_G f(x)\,dx \;=\; \sum_\nu \varepsilon_\nu \, (2\pi i)^{-c_\nu} \int_{\widetilde{\Gamma}_\nu} \Omega_\nu.
+\]
+\end{enumerate}
+
+In particular, every convergent Kontsevich--Zagier period is realized constructively as a linear combination of entries of the inverse Betti--de Rham comparison matrices $C_\nu^{-1}$ of the path-geometric system $\bigoplus_\nu H^{N_\nu}(R_\nu) \oplus \mathbb{Q}(1)$, with each summand weighted by its own inverse Tate power $\theta^{-c_\nu}$ (and a common normalization also follows after adjoining suitable tensor products).
+
+\end{theorem}
+\begin{theorem}[Resolution of Kontsevich--Zagier Problem 1 and full relation ideal computability]\label{thm:1-2}
+Fix any effective monomial order $\prec$ on $k[T_1, \dots, T_m]$ specified by an explicit finite integer weight matrix (for instance, lexicographic or degree reverse lexicographic order). There is an explicit Turing algorithm that, given any finite tuple of real or complex raw Kontsevich--Zagier integral data $\boldsymbol{\mathcal{I}} = (\mathcal{I}_1, \dots, \mathcal{I}_m)$, decides whether every entry converges absolutely and, when all converge to $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{C}^m$, computes the unique reduced Gr\"obner basis $\{g_1, \dots, g_s\} \subset k[T_1, \dots, T_m]$ (with respect to $\prec$) of the full algebraic relation ideal
+\[
+I_k(\mathbf{p}) \;=\; \bigl\{\, P \in k[T_1, \dots, T_m] \;:\; P(p_1, \dots, p_m) = 0 \,\bigr\}.
+\]
+Each coefficient of every $g_i$ is output explicitly by its minimal polynomial over $\mathbb{Q}$ and isolating box in $\mathbb{C}$, together with a single primitive element generating the minimal number field of definition of $I_k(\mathbf{p})$.
+
+\end{theorem}
+\begin{theorem}[Format-uniform effective polynomial transcendence measure and ideal complexity bounds]\label{thm:1-3}
+For every discrete integral format $\Phi = (m; (n_j, r_j, d_j)_{j=1}^m)$ and fixed effective monomial order $\prec$ on $k[T_1, \dots, T_m]$ (given by a finite integer weight matrix), there is a computable integer $C = C(\Phi, \prec) \ge 1$ such that for every convergent real tuple $\boldsymbol{\mathcal{I}}$ of format $\Phi$ with value tuple $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{R}^m$:
+\begin{enumerate}
+\item (Format-uniform polynomial transcendence measure.) For every polynomial $P \in k[T_1, \dots, T_m]$ with $P(\mathbf{p}) \neq 0$, setting $B = B(\boldsymbol{\mathcal{I}}, P) \ge 2$,
+\[
+|P(p_1, \dots, p_m)| \;\ge\; \exp\!\bigl(-B^C\bigr).
+\]
+\item (Format-uniform ideal complexity.) Setting $B_0 = B_0(\boldsymbol{\mathcal{I}}) \ge 2$, the unique reduced Gr\"obner basis $\{g_1, \dots, g_s\}$ of $I_k(\mathbf{p})$ with respect to $\prec$ satisfies $\deg(g_i) \le C$ for every $i$, and all coefficients of all $g_i$ lie in a single number field of absolute degree at most $B_0^C$ with absolute logarithmic Weil heights at most $B_0^C$.
+\end{enumerate}
+
+For a complex tuple of pairs $(\mathcal{I}_{j,\mathrm{Re}}, \mathcal{I}_{j,\mathrm{Im}})_{j=1}^m$ whose $2m$ real components have format $\Phi_{\mathrm{real}}$, part (1) holds with explicit exponent $C_{\mathbb{C}} = 2 C(\Phi_{\mathrm{real}}, \prec_{\mathbb{R}})$, and part (2) holds with an explicit computable exponent $C'(\Phi_{\mathrm{real}}, \prec)$ obtained by linear elimination from the real $2m$-tuple (Section 8.1).
+
+\end{theorem}
+\begin{theorem}[Decidability of period equality, volume comparison, and the first-order real period theory]\label{thm:1-4}
+There is an explicit algorithm that, given any convergent tuple $\boldsymbol{\mathcal{I}}$ of Kontsevich--Zagier integral data defining $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{C}^m$:
+\begin{enumerate}
+\item decides equality $p_i = p_j$ and strict inequality $\operatorname{Re} p_i < \operatorname{Re} p_j$ (in particular, decides equality and ordering of volumes of arbitrary finite-volume semialgebraic sets over $k_{\mathbb{R}}$ in arbitrary dimensions);
+\item decides whether each $p_i$ is algebraic, and if so computes its exact minimal polynomial over $\mathbb{Q}$ and isolating box;
+\item computes the exact transcendence degree $\operatorname{trdeg}_k k(\mathbf{p})$, outputs an explicit transcendence basis among $\{p_1, \dots, p_m\}$, decides algebraic independence of any subtuple, and decides membership $p_j \in k(p_1, \dots, p_{j-1})$ (outputting an explicit rational expression when true); and
+\item decides the truth of every first-order sentence in the ordered-field structure
+\[
+\mathrm{Th}\bigl(\mathbb{R};\, +, \cdot, <,\, \operatorname{Re} p_1, \operatorname{Im} p_1, \dots, \operatorname{Re} p_m, \operatorname{Im} p_m\bigr).
+\]
+\end{enumerate}
+
+\end{theorem}
+\begin{theorem}[Hodge-theoretic period theorem for arbitrary algebraic pairs]\label{thm:1-5}
+Let $X$ be a separated scheme of finite type over $k = \overline{\mathbb{Q}}$, let $Y \subset X$ be a closed subscheme over $k$, and let $q \ge 0$. Let $V = H^q(X, Y; \mathbb{Q})$ be the resulting rational mixed Hodge structure with algebraic de Rham realization $V_{\mathrm{dR}}$ over $k$, Betti--de Rham comparison isomorphism $c : V_B \otimes_{\mathbb{Q}} \mathbb{C} \xrightarrow{\sim} V_{\mathrm{dR}} \otimes_k \mathbb{C}$, and Mumford--Tate group $\operatorname{MT}(V) \subset \operatorname{GL}(V_B)$. Then:
+\begin{enumerate}
+\item $V$ is a subquotient, compatibly in Betti, algebraic de Rham, and $2$-adic \'etale realizations, of a finite direct sum of top cohomologies $H^{r_a}(A_a)(i_a)$ of smooth affine varieties $A_a$ over $k$ (hence underlies a path-geometric triple over a point in the sense of~\cite[Definition 6.7]{OAI-ZP});
+\item the Zariski closure $Z_c \subset \operatorname{Isom}(V_B, V_{\mathrm{dR}})$ over $k$ of the point $c \in \operatorname{Isom}(V_B, V_{\mathrm{dR}})(\mathbb{C})$ satisfies $(Z_c)_{\mathbb{C}} = c \cdot \operatorname{MT}(V)_{\mathbb{C}}$ (so the complex Mumford--Tate orbit $c \cdot \operatorname{MT}(V)_{\mathbb{C}}$ descends to $k$ and equals the $k$-Zariski closure of $c$); and
+\item the period field $k(P(V))$ generated over $k$ by the matrix entries of $c$ satisfies exact equality
+\[
+\operatorname{trdeg}_k k\bigl(P(H^q(X, Y))\bigr) \;=\; \dim \operatorname{MT}\bigl(H^q(X, Y)\bigr),
+\]
+and likewise for the full cohomology $\bigoplus_{q \ge 0} H^q(X, Y)$. (Whenever $\operatorname{MT}(V)$ equals the Nori motivic Galois group $G_{\mathrm{mot}}(V)$, this yields Grothendieck's motivic period equality $\operatorname{trdeg}_k k(P(V)) = \dim G_{\mathrm{mot}}(V)$; we do not assert $\operatorname{MT}(V) = G_{\mathrm{mot}}(V)$ in general, as that equality encodes motivicity of Hodge tensors.)
+\end{enumerate}
+\end{theorem}
+
+\subsection{Scope, prior work, and limitations}\label{subsec:1-4}
+
+To place Theorems 1.1--1.5 accurately in the literature, we summarize both their relationship to prior results and their scope:
+
+\begin{enumerate}
+\item \textbf{Relationship to Kontsevich--Zagier's formal Period Conjecture:} Kontsevich and Zagier~\cite[Conjecture 1]{KZ01} also conjectured that every numerical equality between periods arises from a finite sequence of three elementary integral operations (additivity, change of variables, and Stokes's formula). Theorem 1.2 resolves their \textbf{Problem 1} (algorithmic decidability of numerical period equality and full algebraic relation ideals) via the Mumford--Tate torsor and Hodge-tensor detection, without asserting that the three formal integral moves generate the kernel of the evaluation map from formal periods to $\mathcal{P}$. Nor does our proof invoke the Hodge Conjecture (algebraicity of Hodge cycles); instead, Theorem 5.2(2) uses the $k$-rationality of de Rham images of Betti Hodge tensors supplied by~\cite[Lemma 6.1, Theorem 7.6(i), and Proposition 15.6]{OAI-ZP} (an absolute-Hodge-type descent statement established for all path-geometric systems in~\cite{OAI-ZP}; see Appendix A).
+\item \textbf{Relationship to~\cite{OAI-ZP} and Long--Le Blanc~\cite{LL26}:} The monograph~\cite[\S\S6--7, 10, 15, 17]{OAI-ZP} introduces path-geometric (PG) systems, establishes the $2$-adic Mumford--Tate equality for PG systems (\cite[Theorem 15.3]{OAI-ZP}), proves the finite-precision comparison theorem (\cite[Theorem 7.6]{OAI-ZP}) for arbitrary fixed PG systems (not restricted to Shimura variations; see Appendix A), and in~\cite[\S\S17.1--17.2]{OAI-ZP} gives a separation test for a \emph{single} polynomial $P(c(x))$ evaluated at an algebraic point $x$ of a fixed marked variation on a mixed Shimura variety (allowing a fresh proof search for each $P$). Our work extends this in four directions: (a) we construct an effective geometric reduction converting unrestricted raw semialgebraic Kontsevich--Zagier integrals (including unbounded domains, poles, and algebraic integrands) into top cohomology of smooth affine varieties with closed oriented cycles, simultaneously deciding absolute convergence; (b) we extract the \emph{entire} algebraic relation ideal $I_k(\mathbf{p})$ by establishing full torsor genericity (enlarging the scale anew for arbitrary internal polynomials), scheme-theoretic smoothness of the detector equations, elimination bounds, and Northcott ideal assembly; (c) we stratify arbitrary bounded-format integral families into finitely many fixed PG systems, obtaining a single computable uniform transcendence exponent $C(\Phi, \prec)$ and uniform ideal complexity bounds valid simultaneously for all inputs and all polynomials; and (d) we prove the Hodge-theoretic period equality $\operatorname{trdeg}_k k(P(H^*(X, Y))) = \dim \operatorname{MT}(H^*(X, Y))$ for arbitrary algebraic pairs $(X, Y)/k$ (cleanly distinguishing $\operatorname{MT}$ from the Nori motivic Galois group $G_{\mathrm{mot}}$, whose equality requires additional motivicity inputs), complementing the December 2026 preprint of Long and Le Blanc~\cite{LL26}, who establish a \emph{relative} Grothendieck--Andr\'e period theorem for mixed Nori motives over transcendental extensions.
+\item \textbf{Prior algorithmic and period-relation results:} Sert\"oz, Ouaknine, and Worrell~\cite{SOW25} gave an algorithm for transcendence and linear relations of $1$-periods (periods of curves and $1$-motives) using Huber--W\"ustholz's analytic subgroup theorem; Lairez and Sert\"oz~\cite{LS23} developed effective algorithms for separating periods of smooth quartic K3 surfaces; Cresson and Viu-Sos~\cite{CV19} studied geometric reformulations of Kontsevich--Zagier equality; and the contemporaneous December 2026 preprint of Desai~\cite{Des26} establishes Hodge-theoretic period relations and generators for K3 surfaces and known hyperk\"ahler varieties via monodromy comparison. Theorems 1.1--1.5 treat arbitrary separated finite-type pairs, arbitrary dimensions, unrestricted numerical Kontsevich--Zagier integral inputs, full polynomial relation ideals, and format-uniform transcendence measures simultaneously.
+\item \textbf{Scope and limitations:}
+\begin{itemize}
+\item \emph{Computability without complexity class:} Because the uniform exponent $C(\Phi, \prec)$ is extracted via first-order proof search (\cite[Lemma 7.1]{OAI-ZP}), Theorems 1.2--1.4 establish Turing decidability and computability of $C(\Phi, \prec)$, with no claimed polynomial or elementary running-time bound.
+\item \emph{No finite irrationality exponent:} In Theorem 1.3(1), $B$ bounds the degree, common coefficient-field degree, and logarithmic height of $P$ (alongside the input data), so for nonzero values the upper bound $B^C$ on $-\log|P(\mathbf{p})|$ is polynomial in the joint arithmetic size $B$. For fixed input, bounded polynomial degree, and bounded coefficient-field degree this gives polynomial dependence on $1 + \log H(P)$ without asserting a linear bound in $\log H(P)$ (i.e., a power-law shape $H(P)^{-\kappa}$); in particular, Theorem 1.3 does not imply a finite irrationality exponent for arbitrary periods (consistent with the fact that general irrational periods need not be Diophantine of finite type from this argument alone).
+\end{itemize}
+\end{enumerate}
+
+\subsection{Roadmap of the proof}\label{subsec:1-5}
+
+Section 2 proves Theorem 1.1, converting arbitrary real raw Kontsevich--Zagier integral data into absolute top cohomology periods of smooth affine varieties via regular-open CAD, embedded SNC resolution, the exact orthant convergence criterion, exact real sum-of-squares polar removal, and the circle-collapse suspension $u_j v_j = s_j$. Section 3 establishes Theorem 1.5(1), realizing $H^q(X, Y)$ for arbitrary separated finite-type pairs $(X, Y)/k$ as a compatible subquotient of a finite direct sum of smooth affine top cohomologies via an ordered affine \v{C}ech diagram with compatible very good filtrations, affine-space bundle replacement, signed suspension, and affine Lefschetz slicing. Section 4 constructs the complete finite record of~\cite[\S6.3]{OAI-ZP} purely algebraically and semialgebraically and verifies all conventions of setting $\mathcal{R}$ (\cite[\S7.3]{OAI-ZP}). Section 5 proves comparison-torsor genericity (completing Theorem 1.5), full relation-ideal elimination bounds, and the quantitative proof-search theorems (Theorem 1.3 for fixed tuples and on each format stratum). Section 6 constructs the finite algebraic stratification of bounded-format parameter spaces $\mathcal{A}_\Phi$ with Hardt semialgebraic triviality, completing the format-uniform statement of Theorem 1.3. Section 7 assembles the end-to-end certified numerical integration, Northcott enumeration, reduced Gr\"obner basis algorithm (Theorem 1.2), and Tarski quantifier elimination for $\mathrm{Th}(\mathbb{R}; +, \cdot, <, \mathbf{p})$ (Theorem 1.4). Section 8 records the explicit algorithmic reductions for algebraic integrands, complex periods, volume ordering, transcendence bases, field membership, and real-algebraic systems with period coefficients.
+
+\section{An affine presentation of the integrals}\label{sec:2}
+
+Write $k=\overline{\mathbb Q}\subset\mathbb C$, $k_{\mathbb R}=k\cap\mathbb R$ and $\theta=2\pi i$. A format $\Phi$ fixes the length of the tuple, the dimensions, the numbers and degrees of the polynomials and the Boolean syntax, allowing their coefficients to vary. Bounds on these data work as well, by taking a finite union, using sign tables for Boolean functions. All semialgebraic descriptions below are over $k_{\mathbb R}$, with real and imaginary parts used for complex coordinates.
+
+\begin{proposition}[Uniform presentation]\label{pro:2-1}
+Absolute convergence of the given real integrals, including specified semialgebraic branches, is decidable. For fixed format their convergent values are obtained from a finite list of systems as follows.
+
+\begin{itemize}
+\item Each system is a finite sum of top cohomologies of smooth affine families with relative simple normal crossings compactifications, with the Tate line adjoined. The base is smooth over $k$. One may use a finite \'etale level cover.
+\item In the chosen algebraic de Rham frames and marked Betti bases each entry of the input tuple is a polynomial of bounded degree in the comparison matrices and their inverses. There are finitely many choices of the Betti rows, and the coefficients come from fixed algebraic functions on the corresponding algebraic charts, with any denominators restricted to their nonvanishing loci.
+\item All choices can be made with finite algebraic and semialgebraic data. In particular, in either setting of~\cite[\S\S7.1--3]{OAI-ZP}, at a low tuple of algebraic input coefficients one can use standard families, low algebraic base coordinates and low polynomial coefficients, including any coefficient common-field requirement of~\cite[\S7.4]{OAI-ZP}.
+\end{itemize}
+\end{proposition}
+
+We first construct the presentation for a single integral, then justify the uniform assertions. The resolution step is related to~\cite[\S2]{BB03}. The affine modification is related to~\cite[Lemma 4.1]{LL26}. We use explicit closed cycles to track the input values and their Betti rows in families.
+
+\subsection{A convergence test on a projective modification}\label{subsec:2-1}
+
+Work separately with the real and imaginary integrals. A denominator polynomial vanishing identically on a full-dimensional component of $G$ is excluded by Definition~\ref{def:1-1}(3). A nonzero polynomial vanishes on a Lebesgue null set. On its complement split $f=P/Q$ into its two signed parts and use the open vertical intervals
+\[
+0<y<\pm f(x).
+\]
+Tonelli's theorem identifies their volumes with the integrals of the positive and negative parts, allowing infinity. The same construction works for a specified semialgebraic branch of an algebraic function, by projecting its graph with the extra inequalities and eliminating the value variable. Single-valuedness and definition almost everywhere are checked by real elimination and the semialgebraic dimension test. Apply the test to \textbf{both} before subtracting. Thus it suffices to treat ordinary Euclidean volume. Zero-dimensional data (that is, $\dim G = 0$, which has Lebesgue measure zero and contributes $0$, or $0$-fold algebraic evaluations) are handled directly by algebraic arithmetic. Discard identically zero tests after evaluating their signs. Off the union of all remaining zero sets, take the sign regions selected by the Boolean formula. One may use cylindrical algebraic decomposition to compute the interior and discard lower-dimensional pieces, always taking the open part away from the sign hypersurfaces. The discarded subset has measure zero, including for unbounded sets, by exhaustion. We obtain open semialgebraic sets $G\subset\mathbb R^n$, with $n$ now denoting the volume dimension. The empty set contributes zero.
+
+On $\mathbb P^n$ resolve the union of the hyperplane at infinity and the homogenized sign hypersurfaces, using projective embedded resolution in characteristic zero~\cite{Hir64} over $k_{\mathbb R}$. Write $\rho:Z\to\mathbb P^n$ for the resulting morphism. It is an isomorphism off that union. Use a \textbf{simple} normal crossings divisor $E$ for the reduced total transform, with smooth components over the ground field. Components that split geometrically have disjoint smooth branches. The divisor of the rational form
+\[
+\omega=\rho^*(dx_1\wedge\cdots\wedge dx_n)
+\]
+is supported on $E$. Set $U=\rho^{-1}G$ on the isomorphism locus, orient it by $\rho$, and let $K$ be its closure in the compact space $Z(\mathbb R)$. Let $P_\infty$ be the support of the poles of $\omega$. Then
+\begin{equation}\label{eq:2-1}
+\operatorname{vol}(G)<\infty
+                  \quad\Longleftrightarrow\quad
+                  K\cap P_\infty(\mathbb R)=\varnothing .
+\end{equation}
+Indeed, near any real point of $K$ choose real analytic coordinates in which the components through the point are $z_1\cdots z_r=0$. The rational sign tests are monomials with integer exponents times nonvanishing units. Thus $U$ contains at least one full open orthant in a sufficiently small box, with unrestricted remaining coordinates. In these coordinates the density is a positive unit times $\prod_{j=1}^r|z_j|^{a_j}$ with $a_j\in\mathbb Z$. If some $a_j<0$, keep the other coordinates in a smaller subbox away from their coordinate hyperplanes. The integral in $z_j$ diverges. Conversely a regular density near the compact $K$ has finite integral there. This proves (2.1). Projective resolution can be found by enumerating sequences of blowups and checking the algebraic conditions, and the closure and incidence test use real quantifier elimination.
+
+Choose a real projective embedding of $Z$ and homogeneous equations $g_a$ of degrees $d_a$ cutting out $P_\infty$ on $Z$. For $M\ge\max(1,\max_a d_a)$ put
+\[
+F(Z_0,\ldots,Z_N)=
+            \sum_a g_a(Z)^2\left(\sum_{\nu=0}^N Z_\nu^2\right)^{M-d_a}.
+\]
+Use $g_1=1$ when the polar support is empty. On real projective points $F$ vanishes exactly on the polar support, and over $k$ it vanishes at least there. Consequently $X=Z\cap D_+(F)$ is smooth affine, contains $K$ in its real locus for convergent input and carries $\omega$ as a regular top form. Its simple normal crossings divisor $D=E|_X$ contains $K\setminus U$ in its real locus.
+
+\subsection{A compact cycle in a smooth affine variety}\label{subsec:2-2}
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+
+\node[anchor=south west, font=\footnotesize\bfseries] at (0, 6.85) {(a) Embedded SNC resolution \& exact real sum-of-squares polar removal (\S\ref{subsec:2-1})};
+
+\begin{scope}[shift={(0.0, 3.80)}]
+  \draw[rounded corners=2pt, draw=black!50, fill=unknownK!45] (0,0) rectangle (5.55,2.85);
+  \fill[softBlue, draw=curveBlue, thick] (1.05,0.45) .. controls (1.70,1.52) and (3.10,1.88) .. (4.98,2.04) -- (4.98,0.45) -- cycle;
+  \draw[ruledNow, very thick, dashed] (0.44,0.85) .. controls (0.78,1.76) and (1.80,2.24) .. (3.45,2.40);
+  \node[font=\scriptsize\bfseries, text=curveBlue] at (3.35,1.12) {$G\subset\mathbb{R}^n$};
+  \node[font=\scriptsize\bfseries, text=ruledNow, anchor=west] at (0.35,2.56) {polar locus $P_\infty$ \& $\infty$};
+  \node[font=\scriptsize, anchor=north] at (2.775,-0.12) {Raw integral $\int_G f(x)\,dx$};
+\end{scope}
+
+\draw[->, very thick, black!75] (5.82, 5.22) -- (9.13, 5.22);
+\node[font=\scriptsize\bfseries, align=center, anchor=south] at (7.475, 5.36) {SNC $\rho:Z\to\mathbb{P}^n$\\[2pt]{\tiny $F=\sum g_a^2(\sum Z_\nu^2)^{M-d_a}$}};
+\node[font=\scriptsize, align=center, anchor=north] at (7.475, 5.08) {convergent $\iff$\\[1pt]$K\cap P_\infty(\mathbb{R})=\varnothing$};
+
+\begin{scope}[shift={(9.40, 3.80)}]
+  \draw[rounded corners=2pt, draw=black!50, fill=white] (0,0) rectangle (5.80,2.85);
+  \draw[black!75, thick] (0.98,0.28) -- (0.98,2.30);
+  \draw[black!75, thick] (0.38,0.68) -- (5.28,0.68);
+  \fill[softGreen, draw=provedDark, thick] (0.98,0.68) -- (3.82,0.68) .. controls (3.92,1.68) and (2.60,2.14) .. (0.98,2.05) -- cycle;
+  \draw[ruledNow, thick, dotted] (4.72,0.24) .. controls (4.92,1.25) and (5.12,1.98) .. (5.38,2.45);
+  \node[font=\scriptsize\bfseries, text=ruledNow, anchor=east] at (5.58,2.58) {$P_\infty$ removed};
+  \node[font=\scriptsize\bfseries, text=provedDark] at (2.28,1.38) {$K=\overline{U}\subset X(\mathbb{R})$};
+  \node[font=\scriptsize, anchor=south] at (0.98,2.34) {$D_1$};
+  \node[font=\scriptsize, anchor=north] at (4.18,0.60) {$D_2$};
+  \node[font=\scriptsize, anchor=north] at (2.90,-0.12) {Smooth affine $X=Z\cap D_+(F)$, regular $\omega$};
+\end{scope}
+
+\node[anchor=south west, font=\footnotesize\bfseries] at (0, 2.28) {(b) Circle-collapse smooth affine suspension $R = \{u_j v_j = s_j\} \to X$ (\S\ref{subsec:2-2})};
+
+\begin{scope}[shift={(0.0, -0.82)}]
+  \draw[rounded corners=2pt, draw=black!50, fill=white] (0,0) rectangle (6.60,2.95);
+  \fill[softGreen!80] (1.58,1.58) .. controls (2.22,2.32) and (3.18,2.46) .. (4.12,2.50)
+    -- (4.12,0.66) .. controls (3.18,0.70) and (2.22,0.84) .. (1.58,1.58) -- cycle;
+  \draw[provedDark, thick] (1.58,1.58) .. controls (2.22,2.32) and (3.18,2.46) .. (4.12,2.50);
+  \draw[provedDark, thick] (1.58,1.58) .. controls (2.22,0.84) and (3.18,0.70) .. (4.12,0.66);
+  \draw[curveBlue, thick] (4.12,1.58) ellipse (0.22 and 0.92);
+  \draw[curveBlue, semithick] (3.20,1.58) ellipse (0.17 and 0.74);
+  \draw[curveBlue, thin] (2.34,1.58) ellipse (0.12 and 0.46);
+  \filldraw[fill=holdsK, draw=black, thick] (1.58,1.58) circle (2.6pt);
+  \node[font=\scriptsize\bfseries, anchor=east, align=right] at (1.42,1.58) {$(0,0)$\\over $D_j$};
+  \node[font=\scriptsize\bfseries, text=curveBlue, anchor=west, align=left] at (4.46,1.58) {$S^1$ fiber\\$|u_j|^2=\|s_j\|$};
+  \node[font=\scriptsize, text=black!80] at (3.30,0.26) {radial $s_j\to 0$: circle pinches to smooth $2$-disk};
+  \node[font=\scriptsize, anchor=north] at (3.30,-0.12) {Codimension $\ge 2r$ over $r$-fold strata ($C\setminus W$)};
+\end{scope}
+
+\draw[->, very thick, black!75] (6.84, 0.65) -- (8.76, 0.65);
+\node[font=\scriptsize\bfseries, align=center, anchor=south] at (7.80, 0.80) {closure\\[2pt]$\partial\widetilde{\Gamma}=0$};
+
+\begin{scope}[shift={(9.00, -0.82)}]
+  \draw[rounded corners=2pt, draw=black!50, fill=softBlue!35] (0,0) rectangle (6.20,2.95);
+  \node[font=\scriptsize\bfseries, text=black!90, align=center] at (3.10,2.58) {Closed compact cycle $\widetilde{\Gamma}\subset R(\mathbb{C})$};
+  \node[font=\scriptsize, text=black!85, align=center] at (3.10,1.72) {$\Omega = \pi^*\omega \wedge \bigwedge_{j=1}^c \frac{du_j}{u_j}$\\[2pt]{\scriptsize regular everywhere}\\[1pt]{\scriptsize ($ds_j\wedge \frac{du_j}{u_j}=dv_j\wedge du_j$)}};
+  \node[font=\footnotesize\bfseries, text=provedDark, fill=white, draw=provedDark, inner sep=3.0pt, rounded corners=2pt] at (3.10,0.52) {$\int_{\widetilde{\Gamma}} \Omega = (2\pi i)^c \operatorname{vol}(G)$};
+  \node[font=\scriptsize, anchor=north] at (3.10,-0.12) {Absolute top cohomology $H^{n+c}(R)$};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Constructive geometric reduction of an arbitrary convergent Kontsevich--Zagier integral to absolute top cohomology of a smooth affine variety (Theorem~\ref{thm:1-1}). \textbf{(a)}~An embedded SNC resolution $\rho:Z\to\mathbb{P}^n$ reduces convergence to the compact real-incidence test $K\cap P_\infty(\mathbb{R})=\varnothing$, and the exact real sum-of-squares polynomial $F$ removes all poles on $X=Z\cap D_+(F)$ without touching $K$. \textbf{(b)}~Over the SNC boundary $D=\bigcup_{j=1}^c D_j$, the smooth affine suspension $R=\{u_j v_j = s_j\}$ carries the circle bundle $|u_j|^2=\|s_j\|$ whose fibers pinch smoothly to $(0,0)$ along each $D_j$ ($\dim_{\mathbb{R}}(C\setminus W)\le n+c-2$), producing a closed compact cycle $\widetilde{\Gamma}$ ($\partial\widetilde{\Gamma}=0$) and an everywhere-regular top form $\Omega$ with $\int_{\widetilde{\Gamma}}\Omega=(2\pi i)^c\operatorname{vol}(G)$.}
+\label{fig:suspension}
+\end{figure}
+
+Write $D=\bigcup_{j=1}^c D_j$, with defining sections $s_j$ of the line bundles $L_j=\mathcal O_X(D_j)$. In the total space of $\bigoplus_j(\mathcal O_X\oplus L_j)$ use the equations
+\begin{equation}\label{eq:2-2}
+R=\{(x,u,v):u_jv_j=s_j(x),\ 1\le j\le c\},
+       \qquad \pi:R\longrightarrow X.
+\end{equation}
+Here $u_j$ is scalar, $v_j\in L_{j,x}$. The variety $R$ is affine and smooth of dimension $n+c$. Each row of the Jacobian has its own nonzero fiber derivative unless both fiber coordinates vanish, and for the remaining rows the corresponding section differentials are independent. For nonempty $U$, $X$ is a nonempty open in a geometrically integral modification of projective space. The inverse image of $X\setminus D$ is a product with a split torus. It is dense since every fiber of $\pi$ has dimension $c$ and the inverse image of the divisor thus has dimension at most $n+c-1$. Hence $R$ is geometrically integral. The top form
+\[
+\Omega=\pi^*\omega\wedge
+                 \frac{du_1}{u_1}\wedge\cdots\wedge\frac{du_c}{u_c}
+\]
+extends regularly everywhere. At a point where some $u_j$ vanish, trivialize the corresponding bundles. The local equations $s_j$ for those indices are part of an \'etale coordinate system on $X$, so $\omega$ includes each $ds_j$ as a wedge factor. Use $ds_j\wedge du_j/u_j=dv_j\wedge du_j$ on (2.2). These local extensions agree on the dense open where all $u_j\ne0$.
+
+Equip $L_j$ with a semialgebraic smooth Hermitian norm by embedding it into a trivial bundle, possible over an affine base. Over $U$ take
+\[
+|u_j|^2=\|s_j(x)\|,\qquad v_j=s_j(x)/u_j.
+\]
+This is a product of $U$ with $c$ circles, oriented by the base followed by the positive circles in the displayed order. Denote this open manifold by $W$ and its closure in $R(\mathbb C)$ by $C$. Since $|u_j|=\|v_j\|=\sqrt{\|s_j(x)\|}$, $C$ is compact and semialgebraic. At a boundary point with exactly $r\ge1$ vanishing sections the corresponding pairs are zero. The base stratum has real dimension at most $n-r$ and the remaining fibers dimension at most $c-r$. Thus
+\[
+\dim_{\mathbb R}(C\setminus W)\le n+c-2 .
+\]
+A finite triangulation of $C$ compatible with the added set gives an integral cycle $\widetilde{\Gamma}$ by orienting the top simplices using $W$. Every codimension-one face in the top chain has its interior in the oriented manifold, where the incidences cancel. This proof allows distinct local orthants to meet in the added set. In a fixed incident orthant, trivialize each vanishing factor with $\|s_j\|=a_j(x)|s_j|$ for a positive smooth $a_j$. Replacing the corresponding base coordinates by the signed $a_j(x)s_j$ so they are positive on that orthant is a local smooth change of coordinates. Each such new coordinate equals $|u_j|^2$, with $v_j=\pm\overline u_j/a_j(x)$ in that trivialization, giving an ordinary smooth two-disk in place of the radial interval and circle near the origin. The union over orthants need not be a manifold.
+
+By the semialgebraic integration pairing~\cite[Theorem 7.5]{Hub22} the integral over this cycle equals integration over $W$. Equivalently use a compatible triangulation smooth on open faces and ignore the lower-dimensional strata. On the circle parametrization $du_j/u_j=\tfrac12 d\log\|s_j\|+i\,d\phi_j$. The first term is pulled back from the real base and vanishes after wedging with the base volume form. The remaining density is absolutely integrable by (2.1). Consequently
+\begin{equation}\label{eq:2-3}
+\int_{\widetilde{\Gamma}}\Omega=\theta^c\int_U\omega
+                                  =\theta^c\operatorname{vol}(G).
+\end{equation}
+The construction also works with no divisor and empty product. In compatible coordinates (2.3) uses only a top affine comparison, a homology row, the de Rham coordinates of $[\Omega]$ and the Tate coordinate or its inverse. Compactify $R$ projectively and resolve at infinity, keeping $R$ unchanged, to get a smooth projective compactification with simple normal crossings boundary. With the unit anchor on a point, $H^{n+c}(R)$ and its Tate twists are generators in~\cite[Definitions 6.5 and 6.7]{OAI-ZP}. This proves Theorem 1.1. The uniform part of Proposition 2.1 follows in \S6.
+
+\section{Cohomology of general pairs}\label{sec:3}
+
+The numerical reduction (2.3) directly treats the integral data. For the statement concerning full comparison matrices we also record the following structural fact.
+
+\begin{proposition}\label{pro:3-1}
+For any algebraic pair $(X,Y)$ over $k$, with $Y$ closed in $X$, the comparison triple of $H^q(X,Y)$ admits a presentation over a point in the sense of~\cite[Definitions 6.4 and 6.7]{OAI-ZP}. This holds jointly for a finite list, with arbitrary Tate twists.
+
+\end{proposition}
+\begin{proof}
+We use the affine reduction of~\cite[Corollary 9.2.25]{HMS17} and~\cite[Lemma 4.1]{LL26}. We spell out the descent to affine pairs, since the convention on varieties in~\cite[\S1.1]{HMS17} imposes quasi-projectivity and we allow arbitrary separated schemes of finite type. Passing to reductions does not affect the realizations. Descend the pairs and all finite choices to a number field with its chosen complex embedding, enlarging the field when needed.
+
+Take a finite affine open cover of $X$ and its restriction to $Y$. All nonempty multiple intersections are affine by separatedness and closed base change. Use the finite ordered \v{C}ech diagrams with strictly increasing indices, taking the cone of restriction to $Y$ shifted by $-1$ on cochains. A term with $p+1$ indices has column degree $j=p$ on the $X$ side and $j=p+1$ on the $Y$ side. This finite diagram computes relative cohomology by Zariski descent in all three realizations, with its comparisons. For mixed Hodge structures this is the functorial mixed Hodge complex construction on diagrams, applied to the open cover and the relative cone~\cite[\S8]{Del74}. Equivalently the augmentation from the pair to the \v{C}ech calculation is a map of mixed Hodge complexes and is a quasi-isomorphism on rational cochains.
+
+Put compatible very good filtrations $F_i A$ on these affine terms $A$~\cite[Theorem 2.5.2, Proposition 9.2.3 and Corollary 9.2.4]{HMS17}, extended by the empty set below zero and by $A$ at and above its dimension. Every face map of spaces, including those from $Y$ to $X$, decreases column degree. Starting with the largest column index, choose filtrations on each successive target containing the images of the previously chosen source filtrations term by term. The basic lemma permits including the singular locus and the finitely many required lower-dimensional closures at each stage. In particular $F_i A\setminus F_{i-1}A$ is smooth and the cohomology of the successive pair is concentrated in degree $i$.
+
+At stage $b$ use in column $j$ the closed part $F_{b-j}A$. These form subdiagrams since the face maps decrease $j$. For successive stages take the relative complex of the two diagrams. Its spectral sequence by columns has in column $j$ only the cohomology of $(F_{b-j}A,F_{b-j-1}A)$ in degree $b-j$, hence only total degree $b$. Every face map from stage $b$ in column $j$ lands in \textbf{stage $b-1$} of column $j-1$, since $(b-1)-(j-1)=b-j$. This gives the following splitting in the three realizations.
+
+More precisely, enlarge the stage $b-1$ diagram in just one summand $A$ in one column to its stage $b$ value. This is again a diagram by the preceding face inclusion. Restriction from the full successive pair to each of these one-summand pairs, added together, is a morphism in the three realizations. On the column spectral sequences it is the identity on the corresponding direct sum at the first page, so is an isomorphism. Now the spectral sequence of the stages themselves has only the line $E_1^{b,0}$ and degenerates at $E_2$. Exactly one graded piece remains in each total degree. Thus $H^q(X,Y)$ is a compatible subquotient of a finite direct sum of the very good pair cohomologies. In particular this argument retains the extension data within relative cohomology.
+
+On each such affine pair resolve the ambient variety preserving the smooth complement and making the reduced inverse image of its closed part a simple normal crossings divisor. Components contained in the closed part may first be discarded by proper excision. Proper excision again gives an isomorphism on relative cohomology after resolution. The smooth quasi-projective space so obtained can be replaced by an affine bundle, pulling back the divisor.
+
+For clarity, one construction of the affine replacement starts by embedding the base as an open in its projective closure $Z\subset\mathbb P^N$. Pull the complement of the incidence divisor in $\mathbb P^N\times(\mathbb P^N)^\vee$ back to $Z$. This is affine by ampleness and closed base change, and is an affine-space bundle over $Z$. On this affine total space over $Z$ take functions $g_1,\ldots,g_s$ cutting out the inverse image of the omitted set. Adjoin variables $b_j$ and impose $\sum b_jg_j=1$. The new total space is affine and maps by another affine-space bundle to the open part of the first one. Smooth pullback preserves simple normal crossings. Pullback on the pair is an isomorphism by homotopy invariance and local triviality.
+
+All arrows used above are cohomological maps of algebraic diagrams and pairs. The filtrations and their long exact sequences are compatible with Betti mixed Hodge structures, algebraic de Rham realizations and dyadic \'etale realizations. This argument requires no assertion that an arbitrary Hodge morphism is motivic.
+
+For a smooth affine pair $(U,D)$ with $c$ divisor components form (2.2) and put $Z_D=\pi^{-1}D$. Let $R^\circ$ be the locus where every $u_j$ is nonzero. The commuting idempotent maps $\tau_j$ replace the $j$-th pair by $(1,s_j)$, preserving these spaces and pairs. Write $e=\prod_j(1-\tau_j^*)$. In degree $a+c$ the arrows
+\begin{equation}\label{eq:3-1}
+eH^*(R)\ \longleftarrow\ eH^*(R,Z_D)
+        \longrightarrow\ eH^*(R^\circ,Z_D\cap R^\circ)
+\end{equation}
+are isomorphisms. For the first, use the finite closed cover of $Z_D$ by the inverse images of the components. On an intersection indexed by a nonempty set $I$, any $\tau_j$ for $j\in I$ is homotopic to the identity by contracting that pair to $(0,0)$ and then moving to $(1,0)$. Thus $e$ annihilates the intersection cohomologies and hence the cohomology of $Z_D$ by the cover spectral sequence and idempotence.
+
+For the second arrow compute the ordinary derived direct images of the relative Betti complexes on $U$. They agree off $D$. Around a point of $D$ trivialize the line bundles and choose a small polydisk with the incident equations as coordinates. Scale these coordinates by $t^2$, $1\ge t\ge0$. For $R$ scale each incident pair by $t$. For $R^\circ$ keep all $u_j$ fixed and solve for $v_j$. In the first homotopy use this latter prescription also for the nonincident pairs. These are homotopies of pairs over the polydisk ending in their relative subsets. Both relative direct images therefore have zero stalk cohomology there. This proves (3.1) even before projection for the second arrow. The arrows are induced by algebraic maps and the Betti check suffices by compatibility and faithfulness.
+
+On $R^\circ=U\times\mathbb G_m^c$ the projector selects $H^1$ from each multiplicative factor. Relative K\"unneth gives
+\[
+H^a(U,D)\simeq eH^{a+c}(R)(c).
+\]
+If $a+c<\dim R$, cut successively by general affine hyperplanes until the dimension is $a+c$. Affine weak Lefschetz gives injectivity in the designated degree at every step~\cite[Theorem 1.1.3(ii)]{HL85}. Above the dimension the smooth affine cohomology vanishes. Work componentwise if needed. The resulting top-degree groups have the unit-anchor presentations of \S2, with twists. All geometric arrows in this construction respect the three comparisons, so the claimed presentation follows.
+\end{proof}
+
+In particular, identifying the algebraic locus of comparison with the Mumford--Tate orbit in \S5 applies to arbitrary algebraic pairs. Its dimension is the dimension of the full Mumford--Tate group, including weights. Identifying that group with a motivic Galois group is a separate question.
+
+\section{Effective construction of the path-geometric finite record and verification of setting \texorpdfstring{$\mathcal{R}$}{R}}\label{sec:4}
+
+In Sections 2, 3, and 6, each convergent tuple of raw Kontsevich--Zagier integral data (at a fixed point, or varying over a smooth connected locally closed stratum $S = S_\lambda \subset \mathcal{A}_\Phi$ defined over a number field $K \subset k$ after base change and passage to connected components) is reduced constructively to a finite set of signed volume pieces indexed by $\alpha \in A$. Each piece $\alpha \in A$ yields a smooth affine family $f_\alpha : R_\alpha \to S$ of relative dimension $r_\alpha = n_\alpha + c_\alpha$, equipped with a smooth projective relative simple normal crossings (SNC) compactification $\bar{f}_\alpha : (\overline{R}_\alpha, \partial R_\alpha) \to S$, an explicit regular relative top form $\Omega_\alpha \in H^0(R_\alpha, \Omega^{r_\alpha}_{R_\alpha/S})$, and an explicit closed oriented compact semialgebraic homology cycle $\widetilde{\Gamma}_\alpha(s) \subset R_{\alpha,s}(\mathbb{C})$ satisfying $\int_{\widetilde{\Gamma}_\alpha(s)} \Omega_\alpha(s) = \theta^{c_\alpha} \operatorname{vol}(G_\alpha(s))$.
+
+Adjoining the Tate triple $\mathbb{Q}(1)$ (with period $\theta = 2\pi i$), the joint cohomological triple
+\[
+V \;:=\; \mathbb{Q}(1) \;\oplus\; \bigoplus_{\alpha \in A} H^{r_\alpha}(R_\alpha/S, \mathbb{Q})
+\]
+is a path-geometric (PG) triple on $S$ in the sense of~\cite[Definitions 6.4, 6.5, and 6.7]{OAI-ZP}, using the unit anchor $L = \mathbb{Q}(0)$ on a point $B = \operatorname{Spec}(k)$ (\cite[Definition 6.5]{OAI-ZP}). Both the zero-dimensional point case $S = \operatorname{Spec}(k)$ and the positive-dimensional stratum case $S = S_\lambda$ are covered uniformly below.
+
+To invoke~\cite[Theorem 7.6]{OAI-ZP} and the proof-search principle~\cite[Lemma 7.1]{OAI-ZP} in setting $\mathcal{R}$, we verify that all items of the finite record~\cite[\S6.3(i)--(iii)]{OAI-ZP} are constructively computable from the geometric data of Sections 2 and 6 and satisfy the standardness conventions of~\cite[\S7.3]{OAI-ZP}.
+
+\subsection{Coherent algebraic de Rham frames, Gauss--Manin connection, and canonical extension}\label{subsec:4-1}
+
+Fix one connected smooth affine generator $f : R \to S$ of relative dimension $r$ with smooth projective compactification $\bar{f} : \overline{R} \to S$ and relative strict SNC boundary $\partial R = \overline{R} \setminus R = \bigcup_{a=1}^L E_a$, all defined over a number field $K \subset k$. Choose a smooth projective compactification $\overline{S}$ of $S$ with strict SNC boundary $Z = \overline{S} \setminus S$ (trivial when $\dim S = 0$).
+
+\begin{lemma}[Effective algebraic de Rham basis, Gauss--Manin connection, and canonical extension]\label{lem:4-1}
+From the algebraic equations of $(\overline{R}, \partial R) \to S$ and the target regular relative top form $\Omega \in H^0(R, \Omega^r_{R/S})$, one can compute effectively over $K$:
+\begin{enumerate}
+\item a nonempty affine Zariski open subset $U \subset S$ (with $U = S$ when $\dim S = 0$),
+\item a basis of regular relative $r$-forms $\omega_1, \dots, \omega_N \in H^0(R_U, \Omega^r_{R_U/U})$ giving an algebraic frame of $\mathcal{H}_{\mathrm{dR}} = R^r f_* \Omega^\bullet_{R/S}$ on $U$, together with explicit regular functions $a_1, \dots, a_N \in \mathcal{O}(U)$ and an explicit $(r-1)$-form $\eta \in H^0(R_U, \Omega^{r-1}_{R_U/U})$ such that $\Omega = \sum_{j=1}^N a_j \omega_j + d_{R/S}\eta$,
+\item the matrices of the algebraic Hodge filtration $F^\bullet \mathcal{H}_{\mathrm{dR}}|_U$ and the Gauss--Manin connection $\nabla$ on $U$, and
+\item after replacing $S$ by $U$ (and enlarging the ground field $K$ by a fixed finite extension for the cover and compactification as in Sections 4.2--4.3 and 6.1) and passing to a connected finite \'etale mod-$4$ level cover $\widetilde{S} \to U$ (Lemma 4.2 below) with smooth projective SNC compactification $\overline{\widetilde{S}}$, the unique Deligne canonical logarithmic extension $\mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$ across $\widetilde{Z} = \overline{\widetilde{S}} \setminus \widetilde{S}$ with nilpotent residues and algebraic Hodge subbundles $F^\bullet \mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Following~\cite[Proposition 10.1 and \S10.1]{OAI-ZP}, let $K^\bullet := \Omega^\bullet_{\overline{R}/S}(\log \partial R)$ be the relative logarithmic de Rham complex with its stupid filtration $F^p K^j = \Omega^j_{\overline{R}/S}(\log \partial R)$ for $j \ge p$ (and $0$ for $j < p$). Fix an affine open subset $U_0 \subset S$ and a projective embedding $\overline{R}_{U_0} \hookrightarrow \mathbb{P}^{N_0}_{U_0}$.
+
+\begin{enumerate}
+\item \textbf{Finite coherent presentations via projective twist resolutions:} Each term $K^j$ is a coherent sheaf on $\overline{R}_{U_0}$. Push $K^j$ forward to $\mathbb{P}^{N_0}_{U_0}$ and compute a finite initial segment of a resolution of $K^j$ by direct sums of twists $\mathcal{O}_{\mathbb{P}^{N_0}_{U_0}}(m_i)$ placed in cohomological degrees $0, -1, \dots, -L$ with $L > N_0$ (or $L > N_0 + r$ when combining truncations with form-degree shifts $j \le r$). Because the extra kernel sheaf at degree $-L$ has derived global sections over the affine base $U_0$ concentrated in cohomological degrees at most $N_0 - L < 0$, the truncated resolution computes all nonnegative higher direct images $R^i \bar{f}_* K^j$ exactly (\cite[\S10.1]{OAI-ZP}). Standard projective-space cohomology supplies finite $\mathcal{O}(U_0)$-module presentations and explicit \v{C}ech cocycle representatives on the standard affine cover $\mathfrak{U}$ of $\mathbb{P}^{N_0}_{U_0}$ for every twist. Walking through the short exact sequences of the truncated resolution---lifting generators of quotients and expressing lifts of their defining relations in submodules, with connecting maps certified by finite cocycle lifts and coboundaries (\cite[\S10.1]{OAI-ZP})---computes finite $\mathcal{O}(U_0)$-module presentations and explicit \v{C}ech representatives for every higher direct image $R^i \bar{f}_* K^j$.
+
+\item \textbf{Totalization via filtration by form degree, Hodge filtration, and Gauss--Manin:} The relative de Rham differentials $d_{R/S} : K^j \to K^{j+1}$ are $\mathcal{O}_S$-linear. Applying the same finite extension-presentation calculus to the finite filtration by form degree of $K^\bullet$ and of each $F^p K^\bullet$ (\cite[\S10.1]{OAI-ZP}), and shrinking $U_0$ to a nonempty affine open $U \subset U_0$ where all resulting cohomology modules and filtration quotients are free of constant rank (with $U = S$ when $\dim S = 0$), yields an explicit free $\mathcal{O}(U)$-basis of $\mathcal{H}_{\mathrm{dR}}|_U = \mathbb{H}^r(\overline{R}_U, K^\bullet)$ adapted to $F^\bullet \mathcal{H}_{\mathrm{dR}}|_U$, together with explicit \v{C}ech--logarithmic cocycle representatives. Repeating the calculation on the Katz--Oda~\cite{KO68} Koszul quotient of absolute logarithmic forms (modulo base forms of degree $\ge 2$) computes the Gauss--Manin connection matrix $\nabla$ on generators (\cite[Proposition 10.1 and \S10.1]{OAI-ZP}).
+
+\item \textbf{Regular affine top-form basis and coordinates of $\Omega$:} Because $f_U : R_U \to U$ is smooth affine, the natural map
+\[
+H^0(R_U, \Omega^r_{R_U/U}) / d_{R/S} H^0(R_U, \Omega^{r-1}_{R_U/U}) \;\xrightarrow{\;\sim\;}\; \mathbb{H}^r(\overline{R}_U, K^\bullet)
+\]
+is an isomorphism (\cite[Proposition 10.1]{OAI-ZP}). Working first over the function field $K(S)$ (or directly over $K$ when $\dim S = 0$), enumerate regular top forms $\xi \in H^0(R_{K(S)}, \Omega^r_{R_{K(S)}/K(S)})$ together with finite \v{C}ech--meromorphic coboundary witnesses identifying the class of $\xi$ with a $K(S)$-linear combination of the computed logarithmic basis of $\mathbb{H}^r(\overline{R}_{K(S)}, K^\bullet)$ (the meromorphic complex is quasi-isomorphic to $K^\bullet$ by the pole-order contraction of~\cite[Proposition 10.1]{OAI-ZP}). This search terminates as soon as $N = \operatorname{rk} \mathcal{H}_{\mathrm{dR}}$ linearly independent regular top forms $\omega_1, \dots, \omega_N$ are certified. Similarly, enumerating $a_1, \dots, a_N \in K(S)$ and regular $(r-1)$-forms $\eta \in H^0(R_{K(S)}, \Omega^{r-1})$ until $\Omega - \sum_{j=1}^N a_j \omega_j = d_{R/S}\eta$ certifies the exact de Rham coordinates of $\Omega$. Clearing denominators spreads all identities to a nonempty affine open $U \subset S$ (with no shrinking needed when $\dim S = 0$).
+
+\item \textbf{Canonical logarithmic extension across $\widetilde{Z}$:} On a connected finite \'etale mod-$4$ level cover $\widetilde{S} \to S$ with smooth projective SNC compactification $(\overline{\widetilde{S}}, \widetilde{Z})$, every local boundary monodromy operator is unipotent (\cite[Lemma 6.3]{OAI-ZP}), so the Deligne canonical extension $\mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$ is the \textbf{unique} algebraic logarithmic locally free extension across $\widetilde{Z}$ whose residues along every irreducible component $Z_i \subset \widetilde{Z}$ are nilpotent (\cite[Lemma 10.2]{OAI-ZP}). By~\cite[Lemma 10.2]{OAI-ZP}, this extension and its extended Hodge filtration by subbundles admit standard algebraic presentations. Constructively, one enumerates algebraic logarithmic locally free extensions on a finite affine cover of $\overline{\widetilde{S}}$ together with gluing cocycles and compatibility identifications with $(\mathcal{H}_{\mathrm{dR}}|_{\widetilde{S}}, \nabla)$, testing nilpotence of every boundary residue along each $Z_i$ by finite linear algebra; uniqueness of the Deligne canonical extension~\cite[II, Proposition 5.4]{Del70} guarantees that the first verified lattice is $\mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$, and saturating each algebraic subbundle $F^p \mathcal{H}_{\mathrm{dR}}|_{\widetilde{S}}$ inside $\mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$ computes the extended Hodge subbundles $F^\bullet \mathcal{H}_{\mathrm{dR}}^{\mathrm{can}}$. 
+\end{enumerate}
+
+\end{proof}
+
+\subsection{Semialgebraic cell trivializations, mod-4 level cover, weight filtration, and graded polarizations}\label{subsec:4-2}
+
+\begin{lemma}[Effective Betti data, mod-$4$ level cover, weight filtration, and graded polarizations]\label{lem:4-2}
+In the setting of Lemma 4.1, one can compute effectively over $k_{\mathbb{R}}$:
+\begin{enumerate}
+\item a finite semialgebraic cell decomposition of $S(\mathbb{C})$ carrying explicit trivializations of the proper fiber pair $(\overline{R}_s(\mathbb{C}), \partial R_s(\mathbb{C}))$, explicit simplicial bases of $H^r(R_s(\mathbb{C}); \mathbb{Z})/\mathrm{tors}$ and dual compact semialgebraic homology $r$-cycles in $R_s(\mathbb{C})$, explicit integer transition matrices between cells, and the finite list of integer Betti coordinate rows of $[\widetilde{\Gamma}(s)]$ on each cell,
+\item a connected finite \'etale cover $\widetilde{S} \to S$ over $k$ trivializing the Betti lattice modulo $4$ (with $\widetilde{S} = S$ when $\dim S = 0$),
+\item the rational Betti weight filtration $W_\bullet H^r(R_{s_0}(\mathbb{C}); \mathbb{Q})$ at a base point $s_0 \in S(k)$, and
+\item explicit rational graded polarizations $\Psi_w$ on every weight-graded piece $\operatorname{Gr}^W_w H^r(R_{s_0}(\mathbb{C}); \mathbb{Q})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item \textbf{Hardt cell trivializations and interval-pullback transport (\S6.2,~\cite[\S10.1]{OAI-ZP}):} Identifying $\mathbb{C} \cong \mathbb{R}^2$ over $k_{\mathbb{R}}$, apply Hardt's semialgebraic triviality theorem (\cite[Theorem 4.1]{Cos26}) to the proper map $(\overline{R}(\mathbb{C}), \partial R(\mathbb{C})) \to S(\mathbb{C})$ marking the boundary components $E_a(\mathbb{C})$ and the compact cycle data of \S6.2. This partitions $S(\mathbb{C})$ into finitely many connected semialgebraic cells over $k_{\mathbb{R}}$ over each of which the fiber pair is semialgebraically trivialized; on each sample fiber, a finite compatible semialgebraic triangulation and deformation retraction of $R_s(\mathbb{C})$ onto the dual simplicial complement of $\partial R_s(\mathbb{C})$ inside $\overline{R}_s(\mathbb{C})$ (equivalently via Poincar\'e duality with the relative complex $H^*(\overline{R}_s, \partial R_s)$) computes explicit integral bases of $H_r(R_s(\mathbb{C}); \mathbb{Z})/\mathrm{tors}$ and dual bases of $H^r(R_s(\mathbb{C}); \mathbb{Z})/\mathrm{tors}$ via Smith normal form, together with the integer coordinate row of $[\widetilde{\Gamma}(s)]$ (\S6.2). As in~\cite[\S10.1]{OAI-ZP}, transport of the cohomology local system along any fixed piecewise-semialgebraic path $\gamma : [0, 1] \to S(\mathbb{C})$ between sample points is computed purely topologically by pulling the pair back to $[0, 1]$, triangulating the pullback pair over $[0, 1]$, and inverting the simplicial cohomology restriction isomorphism to one endpoint before restricting to the other.
+
+\item \textbf{Mod-$4$ finite \'etale level cover:} If $\dim S = 0$, geometric monodromy is trivial and $\widetilde{S} = S$. For $\dim S \ge 1$, a finite semialgebraic triangulation of $S(\mathbb{C})$ provides a finite list of piecewise-semialgebraic generating loops for $\pi_1(S(\mathbb{C}), s_0)$. Computing the transport matrices along each generating loop via (1) determines the mod-$4$ monodromy representation $\rho_4 : \pi_1(S(\mathbb{C}), s_0) \to \mathrm{GL}_N(\mathbb{Z}/4\mathbb{Z})$, whose image $G_4$ has order $d_{\mathrm{lev}} = |G_4| \le 4^{N^2}$ (allowing $N = 0$) and acts faithfully on itself by explicit permutations $(\pi_1, \dots, \pi_g) \in S_{d_{\mathrm{lev}}}$. By Riemann's existence theorem and invariance of finite \'etale covers under extensions of algebraically closed fields of characteristic zero (\cite[\S\S6.1 \& 7.3]{OAI-ZP}), there exists a connected finite \'etale cover $\widetilde{S} \to S$ of degree $d_{\mathrm{lev}}$ over $k$ inducing these exact permutations. Choosing a finite affine open cover $\{S_u\}$ of $S$, enumerating finite \'etale $\mathcal{O}(S_u)$-algebras of rank $d_{\mathrm{lev}}$ over $k$ (checking \'etaleness by nonvanishing discriminant via Gr\"obner bases) equipped with compatible overlap gluing isomorphisms on $S_u \cap S_v$ (or a single finite \'etale $\mathcal{O}(S)$-algebra when $S$ is affine), and lifting the fixed generating loops by real elimination (\cite{BPR06,Col75}) until the induced permutations match $(\pi_1, \dots, \pi_g)$ up to relabeling constructs $\widetilde{S} \to S$ effectively. For the joint direct sum $V = \mathbb{Q}(1) \oplus \bigoplus_{\alpha \in A} H^{r_\alpha}(R_\alpha/S, \mathbb{Q})$, we apply this construction once to the joint Betti lattice $\Lambda$ (or dominate the individual level covers by a single connected finite \'etale cover).
+
+\item \textbf{Betti weight filtration via compactly supported duality and the finite SNC \v{C}ech complex:} At the base fiber $(\overline{R}_{s_0}, \partial R_{s_0})$ with smooth irreducible SNC components $E_1, \dots, E_L$, write $E_I := \bigcap_{a \in I} E_a$ for each $I \subseteq \{1, \dots, L\}$ (with $E_\emptyset = \overline{R}_{s_0}$ and $\dim_{\mathbb{C}} E_I = r - |I|$ for every nonempty intersection $E_I$, empty intersections contributing zero terms). By Poincar\'e duality on the smooth oriented real $2r$-manifold $R_{s_0}(\mathbb{C})$, the rational cohomology $H^r(R_{s_0}(\mathbb{C}); \mathbb{Q})$ is dual (up to Tate twist $\mathbb{Q}(-r)$) to the compactly supported cohomology $H^r_c(R_{s_0}(\mathbb{C}); \mathbb{Q}) \cong H^r(\overline{R}_{s_0}(\mathbb{C}), \partial R_{s_0}(\mathbb{C}); \mathbb{Q})$, with dual weight filtration $W_{r+p} H^r(R_{s_0}; \mathbb{Q}) = \bigl(W_{r-p-1} H^r_c(R_{s_0}; \mathbb{Q})\bigr)^\perp$. On a compatible finite semialgebraic triangulation of $(\overline{R}_{s_0}(\mathbb{C}), \partial R_{s_0}(\mathbb{C}))$, the relative simplicial cochain complex $C^\bullet(\overline{R}_{s_0}, \partial R_{s_0}; \mathbb{Q})$ is quasi-isomorphic to the total complex of the finite Mayer--Vietoris / \v{C}ech double complex of simplicial cochains
+\[
+K^{p, q} \;:=\; \bigoplus_{|I| = p} C^q(E_I(\mathbb{C}); \mathbb{Q})
+\]
+with horizontal differentials given by alternating simplicial restriction maps $C^q(E_{I\setminus\{a\}}) \to C^q(E_I)$ and vertical simplicial coboundaries. Its column filtration yields the compactly supported weight spectral sequence (\cite[\S3.2]{Del71} and~\cite[\S8]{Del74})
+\[
+E_1^{p, q} \;=\; \bigoplus_{|I| = p} H^q(E_I(\mathbb{C}); \mathbb{Q}) \;\Longrightarrow\; H^{p+q}_c(R_{s_0}(\mathbb{C}); \mathbb{Q}),
+\]
+which degenerates at $E_2$ and directly computes every subspace $W_m H^r_c(R_{s_0}(\mathbb{C}); \mathbb{Q})$ as the image of a finite simplicial subcomplex. Dualizing via the explicitly triangulated Poincar\'e pairing $H^r(R_{s_0}) \times H^r_c(R_{s_0}) \to \mathbb{Q}(-r)$ computes every weight subspace $W_{r+p} H^r(R_{s_0}(\mathbb{C}); \mathbb{Q})$ by finite rational linear algebra.
+
+\item \textbf{Graded polarizations via Hard Lefschetz on smooth projective strata:} Dualizing the $E_1$ page of (3) gives Deligne's cohomological weight spectral sequence (\cite[Corollary 3.2.13]{Del71})
+\[
+E_1^{-p, q+p} \;=\; \bigoplus_{|I| = p} H^{q-p}(E_I(\mathbb{C}); \mathbb{Q})(-p) \;\Longrightarrow\; H^q(R_{s_0}(\mathbb{C}); \mathbb{Q}),
+\]
+degenerating at $E_2$ with $\operatorname{Gr}^W_{r+p} H^r(R_{s_0}(\mathbb{C}); \mathbb{Q}) \cong E_2^{-p, r+p} = \ker(d_1) / \operatorname{im}(d_1)$, where the outgoing differential $d_1 : E_1^{-p, r+p} \to E_1^{-p+1, r+p}$ and incoming differential $d_1 : E_1^{-p-1, r+p} \to E_1^{-p, r+p}$ have bidegree $(+1, 0)$ and are alternating sums of topological Gysin pushforwards $i_{I, I\setminus\{a\}*} : H^{r-p}(E_I)(-p) \to H^{r-p+2}(E_{I\setminus\{a\}})(-p+1)$ between the smooth oriented real $2(r-p)$-manifold $E_I(\mathbb{C})$ and the smooth oriented real $2(r-p+1)$-manifold $E_{I\setminus\{a\}}(\mathbb{C})$. Each smooth projective stratum $E_I \subset \mathbb{P}^{N_0}$ inherits the ample hyperplane class $h_I = c_1(\mathcal{O}_{\overline{R}_{s_0}}(1))|_{E_I} \in H^2(E_I(\mathbb{C}); \mathbb{Q})$ (computed as the Poincar\'e dual of a triangulated generic hyperplane section $E_I \cap H$). Cup product with $h_I$ yields the Hard Lefschetz primitive decomposition of $H^{r-p}(E_I; \mathbb{Q})$, hence the standard rational primitive Hodge--Riemann polarization on $H^{r-p}(E_I; \mathbb{Q})$, which tensored with the canonical polarization on the Tate structure $\mathbb{Q}(-p)$ produces an explicit rational polarization $\Psi_{E_I}$ on $H^{r-p}(E_I; \mathbb{Q})(-p)$. Their orthogonal direct sum $\Psi^{(p)} := \bigoplus_{|I|=p} \Psi_{E_I}$ polarizes the pure weight-$(r+p)$ Hodge structure $E_1^{-p, r+p}$. Because $d_1$ is a morphism of pure Hodge structures of weight $r+p$, both $I_p := \operatorname{im}(d_1 : E_1^{-p-1, r+p} \to E_1^{-p, r+p})$ and $K_p := \ker(d_1 : E_1^{-p, r+p} \to E_1^{-p+1, r+p})$ are pure rational Hodge substructures. Because the associated Hodge Hermitian form $(u, v) \mapsto \Psi^{(p)}(C u, \bar{v})$ (where $C$ is the Weil operator) is positive definite on $(E_1^{-p, r+p})_{\mathbb{C}}$, the restriction of $\Psi^{(p)}$ to the Hodge substructure $I_p$ is nondegenerate, and the rational $\Psi^{(p)}$-orthogonal complement $I_p^\perp \cap K_p$ maps isomorphically as a pure Hodge structure onto $E_2^{-p, r+p} = K_p / I_p$. Restricting $\Psi^{(p)}$ to $I_p^\perp \cap K_p$ yields an explicit rational polarization $\Psi_{r+p}$ on $\operatorname{Gr}^W_{r+p} H^r(R_{s_0}(\mathbb{C}); \mathbb{Q})$ by finite rational linear algebra. 
+\end{enumerate}
+
+\end{proof}
+
+\subsection{Sector markings, arithmetic level bounds, and verification of setting \texorpdfstring{$\mathcal{R}$}{R}}\label{subsec:4-3}
+
+\begin{proposition}[Complete computable finite record and validity in setting $\mathcal{R}$]\label{pro:4-3}
+For the joint PG triple $V = \mathbb{Q}(1) \oplus \bigoplus_{\alpha \in A} H^{r_\alpha}(R_\alpha/S, \mathbb{Q})$ on a point $S = \operatorname{Spec}(k)$ or on a smooth connected stratum $S = S_\lambda \subset \mathcal{A}_\Phi$ (Section 6), all data of the finite record~\cite[\S6.3(i)--(iii)]{OAI-ZP}---together with the finite list of tuple polynomial maps and Betti coordinate rows of \S\S6.2--6.3---are constructively computable. In any countably saturated model of the fixed finite true theory $T$ of~\cite[\S\S7.2--7.3]{OAI-ZP} augmented by the uniform algebraic elimination, resolution, semialgebraic triangulation, and integration theorems invoked in Sections 2 and 6, this record defines a valid standard PG presentation in setting $\mathcal{R}$ satisfying~\cite[\S7.3(i)--(iii)]{OAI-ZP}.
+\end{proposition}
+
+\begin{proof}
+\begin{itemize}
+\item \textbf{Charts, sectors, and margins (\S6.2):} On the compactification $(\overline{\widetilde{S}}, \widetilde{Z})$ of the mod-$4$ level cover $\widetilde{S}$, compute by Gr\"obner bases a finite Zariski open cover by \'etale coordinate charts over $k$ in which $\widetilde{Z}$ is given by $z_1 \cdots z_s = 0$ (when $\dim S = 0$, a single point chart with $s = 0$). By real elimination (\cite{BPR06,Col75}), cover $\overline{\widetilde{S}}(\mathbb{C})$ by finitely many semialgebraic polydisks inside these charts (each contained in a slightly larger semialgebraic polydisk on which the \'etale coordinates remain invertible), and cover each punctured factor $\{0 < |z_j| < \rho_j\}$ by finitely many overlapping open angular sectors with explicit real-algebraic margins and explicit semialgebraic branch paths to the marked base point $s_0$.
+\item \textbf{Hodge index bounds:} By~\cite[Proposition 10.1]{OAI-ZP} with unit anchor $L = \mathbb{Q}(0)$, the Hodge indices of $H^{r_\alpha}(R_\alpha/S, \mathbb{Q})$ lie in $[0, r_\alpha]$, and that of $\mathbb{Q}(1)$ is $-1$. Thus the finite list of tensor representations and degree bounds of~\cite[Lemma 6.1]{OAI-ZP} are explicitly computable from $(r_\alpha)_{\alpha \in A}$ and $N_\alpha = \operatorname{rk} H^{r_\alpha}(R_\alpha/S, \mathbb{Q})$.
+\item \textbf{Arithmetic realizations and level degree bound (\S6.3(iii) \& \S7.3(iii)):} Suppose the varieties and maps defining $V$ and $\widetilde{S}$ are defined over a number field $K_1 \subset k$ (computable directly from the equations of $S$ and $\widetilde{S}$). For each smooth affine generator $f_\alpha : R_\alpha \to S$ with good SNC compactification over $K_1$, Betti--\'etale comparison identifies $H^{r_\alpha}_{\mathrm{\acute{e}t}}(R_{\alpha,\bar{s}}, \mathbb{Z}_2)/\mathrm{tors}$ with $\Lambda_\alpha \otimes_{\mathbb{Z}} \mathbb{Z}_2$ (\cite[Proposition 10.1]{OAI-ZP}), so the integral dyadic lattice $\Lambda \otimes \mathbb{Z}_2$ (where $\Lambda = \mathbb{Z}(1) \oplus \bigoplus_{\alpha \in A} \Lambda_\alpha$, rank $N_{\mathrm{tot}} = 1 + \sum_{\alpha \in A} N_\alpha$) is stable under $\pi_1^{\mathrm{\acute{e}t}}(\widetilde{S}_{K_1}, \bar{s})$. Since geometric monodromy on $\widetilde{S}$ is trivial modulo $4$, the action on $\Lambda / 4\Lambda$ factors through $\operatorname{Gal}(\overline{\mathbb{Q}}/K_1) \to \mathrm{GL}_{N_{\mathrm{tot}}}(\mathbb{Z}/4\mathbb{Z})$. Because $\mathbb{Z}(1)$ is already a direct summand of $\Lambda$, triviality of the Galois action modulo $4$ on $\Lambda / 4\Lambda$ automatically includes $\mathbb{Z}(1)/4\mathbb{Z}(1)$ (forcing $i \in E$), so passing to the fixed field of the kernel yields a finite extension $E/K_1$ of explicitly bounded degree
+\[
+[E : K_1] \;\le\; |\mathrm{GL}_{N_{\mathrm{tot}}}(\mathbb{Z}/4\mathbb{Z})| \;\le\; 4^{N_{\mathrm{tot}}^2}
+\]
+satisfying the exact arithmetic-level convention of~\cite[\S15]{OAI-ZP} (with no discriminant bound required).
+\item \textbf{Transfer to setting $\mathcal{R}$ (\S7.3):} Every algebraic object, twist resolution, \v{C}ech coboundary relation, canonical logarithmic extension, and de Rham map in Lemma 4.1 is certified by finite algebraic traces (\cite[\S\S7.2--7.3 \& 10.1]{OAI-ZP}). Every cell trivialization, triangulation, transport matrix, weight subspace, polarization form, and cover permutation in Lemma 4.2 is certified by finite semialgebraic and simplicial identities (and~\cite[Proposition 10.9]{OAI-ZP} independently supplies standard Betti weight filtrations and graded polarizations in regime $\mathcal{R}$). Hence the finite record defines a valid standard PG presentation in setting $\mathcal{R}$. 
+\end{itemize}
+
+\end{proof}
+
+\section{Comparison-torsor genericity, Hodge-theoretic period equality, and format-uniform proof-search bounds}\label{sec:5}
+
+Work with a fixed standard PG presentation $V = \mathbb{Q}(1) \oplus \bigoplus_{\alpha \in A} V_\alpha$ on a smooth connected base $S$ (either $S = \operatorname{Spec}(k)$ in the fixed-tuple case, or a smooth connected mod-$4$ level cover $S = \widetilde{S}_\lambda$ in the format-uniform case). Over a marked sector chart of~\cite[\S6.2]{OAI-ZP}, write frame-space points as $(x, \sigma)$, where $\sigma = (\sigma_0, (\sigma_\alpha)_{\alpha \in A}) \in \mathbb{G}_m \times \prod_{\alpha \in A} \mathrm{GL}(V_\alpha)$ with all inverse matrix entries $\sigma_0^{-1}, \sigma_\alpha^{-1}$ adjoined as regular affine coordinates on the closed affine embedding of the ambient block group (\cite[\S7.6]{OAI-ZP}). On the comparison graph, $\sigma = c(x)$ denotes the Betti-to-de Rham comparison tuple (with $c_0(x) = \theta = 2\pi i$), so that by Equation (6.1) each signed volume piece $\alpha \in A$ evaluates to $\theta^{-c_\alpha} b_\alpha c_{\alpha, x}^{-1} a_\alpha(x)$.
+
+\subsection{Automatic moderateness of low algebraic points at precision \texorpdfstring{$g = 0$}{g = 0}}\label{subsec:5-1}
+
+Let $u$ be a positive infinite real in a countably saturated setting ($\mathcal{U}$ or $\mathcal{R}$) and take precision $g = 0$, so $\Delta = \{t \in \mathbb{R} : |t| \le u^{o(1)}\}$, moderate numbers satisfy $\log^+|z| \in \Delta$, and negligible numbers satisfy $z = 0$ or $\log^+|z^{-1}| \notin \Delta$ (\cite[\S7.5]{OAI-ZP}).
+
+\begin{lemma}[Automatic moderateness of low algebraic points]\label{lem:5-1}
+In either $\mathcal{U}$ or $\mathcal{R}$, let $x \in S(k)$ be a low algebraic point at scale $u$ lying in a standard marked sector chart of~\cite[\S6.2]{OAI-ZP}. Then the graph point $p = (x, c(x))$ (including all inverse boundary coordinates $z_j(x)^{-1}$ and inverse comparison matrices $c(x)^{-1}$) is \textbf{moderate} at scale $u$ and precision $g = 0$.
+\end{lemma}
+
+\begin{proof}
+When $\dim S = 0$, $x$ is fixed and standard, and~\cite[Lemma 10.3]{OAI-ZP} bounds $\|c(x)\|$ and $\|c(x)^{-1}\|$ by standard constants. For $\dim S \ge 1$, the sector chart lies inside a standard compact polydisk on the smooth compactification $\overline{S}$ with SNC boundary $z_1 \cdots z_s = 0$ defined by standard algebraic coordinates over $k$. Regular polydisk coordinates of $x$ are bounded by standard constants. Each nonzero boundary coordinate $z_j(x)$ is the value of a standard algebraic function at the low point $x$, hence lies in a number field of degree $d_j \le u^{o(1)}$ with logarithmic height $h_j \le u^{o(1)}$ (\cite[Lemma 7.2]{OAI-ZP}). By the product formula at the chosen archimedean embedding,
+\[
+|z_j(x)| \;\ge\; \exp(-d_j h_j) \;=\; \exp\bigl(-u^{o(1)}\bigr),
+\]
+giving $\log^+|z_j(x)^{-1}| \le u^{o(1)} \in \Delta$ and $|\log z_j(x)| \le u^{o(1)}$ (as the imaginary part of the fixed chosen branch of $\log z_j(x)$ on the sector is bounded by a standard constant depending only on the chosen branch). By~\cite[Equation (6.1)]{OAI-ZP} in the canonical logarithmic frame,
+\[
+c(x) \;=\; C_{\mathrm{reg}}(x) \exp\!\left(\sum_{j=1}^s \frac{\log z_j(x)}{\theta} N_j\right),
+\]
+where $C_{\mathrm{reg}}(x)$ and $C_{\mathrm{reg}}(x)^{-1}$ have norms bounded by standard constants (\cite[Lemma 10.3]{OAI-ZP}) and $N_1, \dots, N_s$ are commuting standard rational nilpotent matrices ($N_j^{N_{\mathrm{tot}}} = 0$). Hence $\exp\bigl(\pm \sum_j \frac{\log z_j(x)}{\theta} N_j\bigr)$ are matrix polynomials of standard degree $\le s (N_{\mathrm{tot}} - 1)$ in $\log z_j(x)$ (valid also on interior charts with $s = 0$), bounded by $u^{o(1)}$. Thus $\log^+\|c(x)\|, \log^+\|c(x)^{-1}\| \le u^{o(1)} \in \Delta$, proving moderateness of $p = (x, c(x))$ at $g = 0$ in the canonical logarithmic frame. (Passing between the canonical logarithmic frame and the regular algebraic top-form frame of Lemma 4.1 on the open stratum multiplies by a standard algebraic change-of-frame matrix whose evaluation at the low point $x$ and its inverse have low algebraic coordinates by~\cite[Lemma 7.2]{OAI-ZP}, so the de Rham coefficients in (5.2) remain low.) 
+
+\end{proof}
+
+\subsection{Exact comparison torsor, full internal ideal, and Hodge-theoretic period equality (proof of Theorem~\ref{thm:1-5})}\label{subsec:5-2}
+
+Let $M_x \subset \mathbb{G}_m \times \prod_{\alpha \in A} \mathrm{GL}(V_\alpha)$ denote the Mumford--Tate group of the fiber $V_x$ at $x \in S(k)$.
+
+\begin{theorem}[Exact comparison torsor, full internal relation ideal, and Hodge-theoretic period equality]\label{thm:5-2}
+Work in setting $\mathcal{U}$ or $\mathcal{R}$ at scale $u$ and precision $g = 0$, and let $x \in S(k)$ be a low algebraic point in a standard marked sector chart.
+\begin{enumerate}
+\item (Point gap.) The graph point $p = (x, c(x))$ has \textbf{gap} (\cite[Definition 7.4]{OAI-ZP}): every low polynomial over $k$ with negligible value at $(x, c(x))$ vanishes at $(x, c(x))$.
+\item (Low algebraic comparison torsor.) In the finite computable list of tensor representations $\rho_1, \dots, \rho_L$ of~\cite[Lemma 6.1]{OAI-ZP}, the Hodge vectors of $V_x$ admit rational bases $\{v_{a,b}\}$ with numerators and denominators $\le u^{o(1)}$, and their comparison images $s_{a,b} := \rho_a(c(x)) v_{a,b}$ are algebraic over $k$, all lying in one common number field $E$ of degree $\le u^{o(1)}$ with logarithmic Weil heights $\le u^{o(1)}$. The closed $k$-subscheme
+\[
+T_x \;:=\; \Bigl\{\sigma \in \mathbb{G}_m \times \prod_{\alpha \in A} \mathrm{GL}(V_\alpha) \;:\; \rho_a(\sigma) v_{a,b} = s_{a,b} \text{ for all } a, b\Bigr\}
+\]
+is a smooth, geometrically irreducible right $M_x$-torsor satisfying $T_x(\mathbb{C}) = c(x) M_x(\mathbb{C})$ and $\dim T_x = \dim M_x$.
+\item (Exact residue locus and full internal ideal.) The residue low locus $Y$ of $p = (x, c(x))$ equals $\{x\} \times T_x$. Furthermore, \textbf{every} internal polynomial $P \in k[\sigma, \sigma^{-1}]$ (of arbitrary, not necessarily low, internal degree and height) vanishing at $c(x)$ lies in the defining ideal $I(T_x)$.
+\item (Proof of Theorem 1.5---Hodge-Theoretic Period Equality for Arbitrary Algebraic Pairs.) In ordinary mathematics, for every algebraic pair $(X, Y)$ over $k = \overline{\mathbb{Q}}$ (with $Y \subset X$ closed, not necessarily smooth or projective), the Zariski closure over $k$ of the full period comparison matrix $c$ of $H^*(X, Y; \mathbb{Q}) \oplus \mathbb{Q}(1)$ inside the ambient isomorphism scheme satisfies, after base extension to $\mathbb{C}$, $\overline{\{c\}}^{\mathrm{Zar}}_{\mathbb{C}} = c \cdot \mathrm{MT}(H^*(X, Y) \oplus \mathbb{Q}(1))_{\mathbb{C}}$, and in particular
+\[
+\operatorname{trdeg}_k k\bigl(P(H^*(X, Y))\bigr) \;=\; \dim \mathrm{MT}\bigl(H^*(X, Y)\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Theorem 5.2(4) establishes the \textbf{Hodge-theoretic} (Mumford--Tate) period equality for all algebraic pairs $(X, Y)/k$. We do not claim equality between $\mathrm{MT}(H^*(X, Y))$ and the Nori motivic Galois group.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:5-2}]
+\begin{enumerate}
+\item By Lemma 5.1, $p = (x, c(x))$ is moderate at scale $u$ and $g = 0$. By~\cite[Theorem 7.6(ii)]{OAI-ZP}, the residue of $p$ has a representative $q = (x', \sigma')$ with \textbf{gap} on the comparison graph ($\sigma' = c(x')$ in the continued sector marking). Since $x$ is low, each coordinate difference $x'_i - x_i$ is a low linear polynomial in $x'$ with negligible value at $q$; gap at $q$ forces $x' = x$, and the common sector branch forces $\sigma' = c(x)$, so $q = p$. Hence $p = (x, c(x))$ has gap and the residue low locus of $x$ is $X = \{x\}$.
+
+\item Applying~\cite[Theorem 7.6(i)]{OAI-ZP} (and~\cite[Proposition 15.6]{OAI-ZP} and \S15 for descent to $k$ over $k$-loci) to the low irreducible subvariety $X = \{x\} \subset S$ yields, in each representation $\rho_a$ of~\cite[Lemma 6.1]{OAI-ZP}, a rational basis $\{v_{a,b}\}$ of Hodge vectors of $V_x$ with coordinate size $\le u^{o(1)}$ whose comparison images $s_{a,b} = \rho_a(c(x)) v_{a,b}$ are low algebraic vectors over $k$. Note that~\cite[Lemma 6.1]{OAI-ZP} depends only on the fixed ranks and Hodge index bounds (hence is uniform in $x$ across the stratum), and pointwise stabilizers of Hodge vectors suffice even for mixed Hodge structures precisely because $\mathbb{Q}(1)$ is adjoined: any one-dimensional Hodge substructure is $\mathbb{Q}(m)$ for a bounded integer $m$, so twisting by $\mathbb{Q}(-m)$ converts its stabilizer into the pointwise stabilizer of a Hodge vector. Since the list of representations $\rho_a$ and their ranks are standard, adjoining the coordinates of all $s_{a,b}$ yields one common number field $E$ of degree $\le u^{o(1)}$ and logarithmic height $\le u^{o(1)}$. By~\cite[Lemma 6.1]{OAI-ZP}, the pointwise stabilizer of $\{v_{a,b}\}$ in $\mathbb{G}_m \times \prod_{\alpha \in A} \mathrm{GL}(V_\alpha)$ is the connected algebraic $\mathbb{Q}$-group $M_x$. Writing $\sigma = c(x) g$ after extension of scalars to $\mathbb{C}$ transforms the defining equations $\rho_a(\sigma) v_{a,b} = s_{a,b}$ of $(T_x)_{\mathbb{C}}$ scheme-theoretically into the stabilizer equations $\rho_a(g) v_{a,b} = v_{a,b}$ of $(M_x)_{\mathbb{C}}$. By Cartier's theorem in characteristic zero, the stabilizer group scheme $(M_x)_{\mathbb{C}}$ is smooth (hence reduced), and translation by $c(x)$ together with faithfully flat descent shows that $T_x$ is a smooth (reduced), geometrically irreducible right $M_x$-torsor over $k$ of dimension $\dim M_x$; in particular, the equations $\rho_a(\sigma) v_{a,b} = s_{a,b}$ generate the radical prime ideal $I(T_x)$ scheme-theoretically.
+
+\item We prove simultaneously that every internal polynomial $P \in k[\sigma, \sigma^{-1}]$ (of arbitrary internal degree, field degree, and logarithmic height) vanishing at $c(x)$ lies in $I(T_x)$, and that the residue low locus $Y$ of $p = (x, c(x))$ equals $\{x\} \times T_x$. Suppose for contradiction that some internal polynomial $P \in k[\sigma, \sigma^{-1}]$ vanishes at $c(x)$ without vanishing identically on the irreducible torsor $T_x$. Intersect $\{x\} \times T_x$ with $\{P = 0\}$ and pass to the reduced subscheme; if $p = (x, c(x))$ is a singular point of this reduced subscheme, replace it by its reduced singular locus and repeat until $p$ is a smooth point. Because the ambient variety is over the algebraically closed field $k$ of characteristic zero and each step strictly lowers dimension, after at most standardly many steps we obtain a closed reduced subvariety $Z \subset \{x\} \times T_x$ defined over $k$ that is \textbf{smooth at $p$} and satisfies $\dim Z < \dim T_x$. Choose a finite internal generating set of polynomials defining $Z$ over $k$, let $R \ge 2$ bound their degrees, common field degree, and logarithmic heights together with those of $x$ and $P$, and enlarge the infinite scale to $u' := \max(u, \exp(R))$. At scale $u'$, $x$ and all defining equations of $Z$ are low ($R \le \log u' = (u')^{o(1)}$), while the fiber group $M_x$ and torsor $T_x$ depend only on $V_x$. By part (1) at scale $u'$, $p = (x, c(x))$ has gap, so $p$ lies on the new residue low locus $Y_{\mathrm{new}}$ at scale $u'$, and $Y_{\mathrm{new}} \subseteq Z$ because all defining equations of $Z$ are low and vanish at $p$. Applying~\cite[Theorem 7.6(ii)]{OAI-ZP} at scale $u'$ gives $\Omega_p(T_p Y_{\mathrm{new}}) = \operatorname{Lie}(M_x)_{\mathbb{C}}$ and hence
+\[
+\dim T_x \;=\; \dim \operatorname{Lie}(M_x) \;\le\; \dim T_p Y_{\mathrm{new}} \;\le\; \dim T_p Z \;=\; \dim_p Z \;\le\; \dim Z \;<\; \dim T_x,
+\]
+a contradiction (using smoothness of $Z$ at $p$ for $\dim T_p Z = \dim_p Z \le \dim Z$, even if iterated reduced singular loci have components of different dimensions). Thus every internal polynomial vanishing at $c(x)$ vanishes on $T_x(\mathbb{C})$ and hence lies in $I(T_x)$ by reducedness of $T_x$ (part (2)) and Hilbert's Nullstellensatz. In particular, returning to the original scale $u$, every low polynomial vanishing on $Y$ vanishes at $p$ (by gap) and hence on $\{x\} \times T_x$, while $T_x$ itself is cut out by low equations, proving $Y = \{x\} \times T_x$.
+
+\item For any fixed separated finite-type algebraic pair $(X, Y)$ over $k$ and any single degree $q \ge 0$ (or the finite direct sum $\bigoplus_{q \ge 0} H^q(X, Y)$), let $V = H^q(X, Y; \mathbb{Q})$ (or $\bigoplus_{q \ge 0} H^q(X, Y; \mathbb{Q})$). Proposition 3.1 realizes $V' := V \oplus \mathbb{Q}(1)$ as a subquotient of a finite direct sum $W = \mathbb{Q}(1) \oplus \bigoplus_a H^{r_a}(A_a)(i_a)$ of smooth affine top cohomologies with unit anchor over $S = \operatorname{Spec}(k)$ compatibly in all three realizations (so $V'$ itself underlies a path-geometric triple over a point by~\cite[Definition 6.7]{OAI-ZP}). Applying parts (2)--(3) in the ordinary ultrapower $\mathcal{U}$ to the generator sum $W$ (or directly to $V'$) and transferring back to ordinary mathematics identifies the $k$-Zariski closure of the comparison matrix $c_W$ with the $k$-descent of $c_W \cdot \operatorname{MT}(W)_{\mathbb{C}}$. Because the subquotient presentation $W \supset W_1 \twoheadrightarrow V' \twoheadrightarrow V$ respects all three realizations, the induced algebraic morphism from the flag-preserving isomorphism scheme of $W$ to $\operatorname{Isom}(V_B, V_{\mathrm{dR}})$ is defined over $k$, sends $c_W$ to $c_V$, and maps $c_W \cdot \operatorname{MT}(W)_{\mathbb{C}}$ onto $c_V \cdot \operatorname{MT}(V)_{\mathbb{C}}$ (as $\operatorname{MT}(W) \twoheadrightarrow \operatorname{MT}(V)$ is surjective by Tannakian functoriality, and this image $c_V \cdot \operatorname{MT}(V)_{\mathbb{C}}$ is Zariski closed in $\operatorname{Isom}(V_B, V_{\mathrm{dR}})_{\mathbb{C}}$ because it is a translate of the Zariski-closed algebraic subgroup $\operatorname{MT}(V)_{\mathbb{C}} \subset \mathrm{GL}(V_B)_{\mathbb{C}}$). Since Zariski closure commutes with polynomial morphisms onto closed images, the $k$-Zariski closure $Z_{c_V}$ of $c_V$ satisfies $(Z_{c_V})_{\mathbb{C}} = c_V \cdot \operatorname{MT}(V)_{\mathbb{C}}$, giving $\operatorname{trdeg}_k k(P(V)) = \dim \operatorname{MT}(V)$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Elimination to \texorpdfstring{$I_k(\mathbf{p}(x))$}{Ik(p(x))} and finite-branching Buchberger complexity bounds}\label{subsec:5-3}
+
+By Equation (6.1) and \S6.3, on each marked sector chart and semialgebraic cell each entry $p_j(x)$ ($1 \le j \le m$) of our numerical period tuple $\mathbf{p}(x) = (p_1(x), \dots, p_m(x))$ is a signed sum over the volume pieces $\alpha \in A_j \subseteq A$ (with $\varepsilon_\alpha \in \{\pm 1, \pm i\}$ separating real/imaginary and positive/negative hypographs, and possibly distinct divisor counts $c_\alpha \ge 0$):
+\begin{equation}\label{eq:5-1}
+p_j(x) \;=\; \sum_{\alpha \in A_j} \varepsilon_\alpha\, \theta^{-c_\alpha}\, b_\alpha \, c_{\alpha, x}^{-1} \, a_\alpha(x) \qquad (1 \le j \le m),
+\end{equation}
+where each Betti homology row $b_\alpha$ ranges over a \textbf{finite standard list} of integer rows independent of $x$ (\S6.2), and each de Rham column $a_\alpha(x)$ is given by fixed standard regular algebraic functions evaluated at $x$ (\S\S6.1 and 6.3). Substituting the variable matrix coordinates $(\sigma_0, \sigma_0^{-1}, \sigma_\alpha, \sigma_\alpha^{-1})$ into (5.1) defines the explicit algebraic coordinate map
+\begin{equation}\label{eq:5-2}
+\psi_{j, x}(\sigma, \sigma^{-1}) \;:=\; \sum_{\alpha \in A_j} \varepsilon_\alpha\, \sigma_0^{-c_\alpha}\, b_\alpha \, \sigma_\alpha^{-1} \, a_\alpha(x) \qquad (1 \le j \le m).
+\end{equation}
+
+\begin{proposition}[Standard degree and low arithmetic size of the reduced Gr\"obner basis of $I_k(\mathbf{p}(x))$]\label{pro:5-3}
+In setting $\mathcal{U}$ or $\mathcal{R}$ at scale $u$, let $x \in S(k)$ be a low algebraic point in a standard marked sector chart, and fix an effective standard monomial order $\prec$ on $k[T_1, \dots, T_m]$ (given by a finite integral weight matrix). Let $\mathcal{G}_x \subset k[T_1, \dots, T_m]$ be the unique reduced Gr\"obner basis of the full internal polynomial relation ideal $I_k(\mathbf{p}(x)) = \{P \in k[T_1, \dots, T_m] : P(\mathbf{p}(x)) = 0\}$ (with the convention that the empty basis $\mathcal{G}_x = \emptyset$ has degree $0$ and height $0$). Then:
+\begin{enumerate}
+\item Every polynomial $g \in \mathcal{G}_x$ has \textbf{standard} total degree (bounded by a constant depending only on the fixed PG presentation, the finite list of Betti rows, and $\prec$, independent of $x$ and $u$).
+\item All coefficients of all $g \in \mathcal{G}_x$ lie in \textbf{one} common low number field $E$ of absolute degree $\le u^{o(1)}$ (generated over the defining field of $x$ and $a_\alpha(x)$ by $i$ and the comparison images $s_{a,b}$ of Theorem 5.2(2)) and have absolute logarithmic Weil heights $\le u^{o(1)}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Theorem 5.2(2)--(3), the defining equations $\rho_a(\sigma) v_{a,b} - s_{a,b} = 0$ generate the radical prime ideal $I(T_x)$ of the smooth irreducible torsor $T_x$ inside the coordinate ring of $\mathbb{G}_m \times \prod_{\alpha \in A} \mathrm{GL}(V_\alpha)$, and a polynomial $P \in k[T_1, \dots, T_m]$ vanishes at $\mathbf{p}(x)$ if and only if $P(\psi_{1,x}(\sigma, \sigma^{-1}), \dots, \psi_{m,x}(\sigma, \sigma^{-1})) \in I(T_x)$. Thus
+\[
+I_k(\mathbf{p}(x)) \;=\; J_x \cap k[T_1, \dots, T_m],
+\]
+where $J_x \subset k[\sigma, \sigma^{-1}, T_1, \dots, T_m]$ is generated by:
+\begin{itemize}
+\item the standard matrix-inverse equations $\sigma_0 \sigma_0^{-1} - 1 = 0$ and $\sigma_\alpha \sigma_\alpha^{-1} - I = 0$ ($\alpha \in A$),
+\item the defining equations $\rho_a(\sigma) v_{a,b} - s_{a,b} = 0$ of $T_x$, and
+\item the $m$ elimination equations $T_j - \psi_{j,x}(\sigma, \sigma^{-1}) = 0$ ($1 \le j \le m$).
+\end{itemize}
+
+Equip $k[\sigma, \sigma^{-1}, T_1, \dots, T_m]$ with the effective block elimination monomial order $\prec_{\mathrm{elim}}$ eliminating all variables $(\sigma, \sigma^{-1})$ ahead of $(T_1, \dots, T_m)$ and restricting to $\prec$ on $k[T_1, \dots, T_m]$. Observe that:
+\begin{itemize}
+\item the number of variables, the number of generators of $J_x$, and the \textbf{monomial supports} of every generator of $J_x$ belong to a \textbf{standard finite list} of support patterns (independent of $x$ and $u$, determined solely by the uniform detector list of~\cite[Lemma 6.1]{OAI-ZP}, the finite list of Betti rows $b_\alpha$, and the exponents $c_\alpha$);
+\item all coefficients of all generators of $J_x$ belong to \textbf{one} common number field $E$ of absolute degree $\le u^{o(1)}$ with logarithmic heights $\le u^{o(1)}$ (combining \S6.3 and Theorem 5.2(2)).
+\end{itemize}
+
+To bound both the output degrees and the arithmetic complexity of computing the reduced Gr\"obner basis of $J_x$ over $E$, consider the \textbf{consistent symbolic finite-branching execution tree} of Buchberger's algorithm~\cite{Buc65} followed by deterministic interreduction and monic normalization, using a fixed deterministic S-pair selection rule (e.g., lexicographically smallest index pair among unprocessed S-pairs) on the fixed standard monomial supports, retaining only branches whose cumulative zero/nonzero tests (cleared of denominators certified nonzero along the branch) are simultaneously satisfiable over an algebraically closed field of characteristic zero:
+\begin{itemize}
+\item At every arithmetic test inside polynomial division, S-polynomial formation, and interreduction, the execution branches \textbf{only} on whether a computed field coefficient is zero or nonzero (binary branching).
+\item Every infinite path of consistent finite prefixes would, by first-order compactness of $\mathrm{ACF}_0$, be realized by actual coefficients in some algebraically closed field of characteristic zero, contradicting termination of Buchberger's algorithm~\cite{Buc65} and deterministic interreduction over every field (as each division step strictly decreases the leading monomial in $\prec_{\mathrm{elim}}$ and each nonzero remainder strictly enlarges the leading monomial ideal, stabilizing by Dickson's lemma).
+\item By \textbf{K\"onig's lemma}, this finitely branching tree has no infinite path and is therefore \textbf{finite}; because the input support pattern and monomial order $\prec_{\mathrm{elim}}$ are standard and Buchberger termination over $\mathrm{ACF}_0$ transfers from ordinary mathematics, the depth and size of this tree are \textbf{standard} in both $\mathcal{U}$ and $\mathcal{R}$, depending \textbf{only} on the fixed input support pattern and $\prec_{\mathrm{elim}}$ (completely independent of the coefficient values or the field $E$).
+\end{itemize}
+
+Consequently, along whichever branch of this standard finite tree is taken by the actual coefficients in $E$, the algorithm executes a \textbf{standard} bounded number of field operations $(+, -, \times, \div)$ inside $E$, producing a reduced Gr\"obner basis $\mathcal{G}(J_x)$ of \textbf{standard} maximum total degree whose intersection $\mathcal{G}_x = \mathcal{G}(J_x) \cap k[T_1, \dots, T_m]$ is the unique reduced Gr\"obner basis of $I_k(\mathbf{p}(x))$ with respect to $\prec$. Since each field operation in $E$ preserves low height (\cite[Lemma 7.2]{OAI-ZP}) and only a standard number of operations occur, every coefficient of every $g \in \mathcal{G}_x$ lies in the \textbf{same} field $E$ ($[E:\mathbb{Q}] \le u^{o(1)}$) and has logarithmic Weil height $\le u^{o(1)}$. 
+
+\end{proof}
+
+\subsection{Quantitative proof search in setting \texorpdfstring{$\mathcal{R}$}{R} (proof of Theorem~\ref{thm:1-3})}\label{subsec:5-4}
+
+Fix a discrete integral format $\Phi$ and a fixed effective standard monomial order $\prec$ on $k[T_1, \dots, T_m]$. By Section 6 (\S\S6.1--6.3), the algebraic parameter space $\mathcal{A}_\Phi$ is stratified effectively into finitely many smooth connected locally closed strata $S_1, \dots, S_M$ (each lifted to its connected mod-$4$ level cover $\widetilde{S}_\lambda$ and covered by finitely many standard marked sector charts $\mathcal{U}_{\lambda, \tau}$ carrying valid standard PG presentations $V_\lambda$, Proposition 4.3), while absolute convergence cuts out explicit semialgebraic subpieces on each stratum (\S6.2) on which the Betti coordinate rows $(b_\alpha)$ range over a fixed finite standard list.
+
+For an admissible convergent input tuple $\mathcal{I}$ of format $\Phi$, let $B_0(\mathcal{I}) \ge 2$ denote the maximum of $2$, the degree $[K_{\mathrm{in}}:\mathbb{Q}]$ of the smallest number field containing all coefficients of the defining polynomials of $\mathcal{I}$, and their maximum absolute logarithmic Weil height. For a polynomial $P \in k[T_1, \dots, T_m]$, let $B(\mathcal{I}, P) \ge 2$ denote the maximum of $2$, $\deg P$, the degree $[K:\mathbb{Q}]$ of \textbf{one common number field} $K$ containing all coefficients of $\mathcal{I}$ and $P$, and the maximum absolute logarithmic Weil height of all those coefficients.
+
+\begin{theorem}[Computable format-uniform ideal complexity and polynomial transcendence measure---Proof of Theorem 1.3]\label{thm:5-4}
+From any discrete integral format $\Phi$ and fixed effective standard monomial order $\prec$, one can compute effectively a positive integer $C = C(\Phi, \prec)$ such that for \textbf{every} absolutely convergent tuple $\mathcal{I}$ of format $\Phi$ with numerical period vector $\mathbf{p} = (p_1, \dots, p_m)$:
+\begin{enumerate}
+\item (Uniform reduced Gr\"obner basis complexity.) Every polynomial $g$ in the unique reduced Gr\"obner basis $\mathcal{G}$ of $I_k(\mathbf{p}) \subset k[T_1, \dots, T_m]$ with respect to $\prec$ has total degree $\le C$; moreover, all coefficients of all $g \in \mathcal{G}$ lie in \textbf{one} common number field $E$ of absolute degree $[E:\mathbb{Q}] \le B_0(\mathcal{I})^C$ and satisfy $h(\alpha) \le B_0(\mathcal{I})^C$ (with empty basis $\mathcal{G} = \emptyset$ having degree $0$ and height $0$).
+\item (Uniform polynomial transcendence measure.) For \textbf{every} polynomial $P \in k[T_1, \dots, T_m]$ with $P(\mathbf{p}) \neq 0$, writing $B := B(\mathcal{I}, P) \ge 2$, one has
+\[
+|P(\mathbf{p})| \;\ge\; \exp\!\bigl(-B^C\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since there are finitely many strata $\lambda \in \{1, \dots, M\}$ and finitely many standard marked sector charts $\tau \in \{1, \dots, T_\lambda\}$, it suffices to compute a positive integer $C_{\lambda, \tau}$ for each fixed pair $(\lambda, \tau)$ and set $C := \max_{\lambda, \tau} C_{\lambda, \tau}$. Fix $(\lambda, \tau)$ and let the standard input code $b$ encode the finite record of $V_\lambda$ on $\widetilde{S}_\lambda$ and $\mathcal{U}_{\lambda, \tau}$ (Proposition 4.3) together with the finite integral weight matrix specifying the fixed effective monomial order $\prec$, the explicit tuple polynomial maps (5.2), and the finite list of integer Betti rows $(b_\alpha)$ of \S\S6.2--6.3. We apply~\cite[Lemma 7.1]{OAI-ZP} twice in setting $\mathcal{R}$ (to two separate monotone formulas over the fixed finite true theory $T$ of Proposition 4.3) to obtain $C_1$ for (1) and $C_2$ for (2), and set $C_{\lambda,\tau} := \max(C_1, C_2)$.
+
+\textbf{Part 1 (Ideal-complexity bound $C_1$).}
+We apply~\cite[Lemma 7.1]{OAI-ZP} to the fixed finite true theory $T$ of Proposition 4.3 (augmented by the uniform ordinary algebra facts for reduced Gr\"obner bases, Buchberger's criterion, Jacobian smoothness, and heights). Let $A_1(b, z)$ be the first-order formula asserting that $z$ consists of a valid realization of $b$, an algebraic lift $x \in \mathcal{U}_{\lambda,\tau}(k)$ over a stratum parameter of input arithmetic size $B_0 \ge 2$ (encoded via the graph of the lift to the coefficient space and the frame-change matrices included in $b$), and a choice of Betti row selection from the finite list in $b$, defining $\mathbf{p}(x) = (\psi_{1,x}(c(x)), \dots, \psi_{m,x}(c(x)))$. Let $E_1(b, z, n)$ be the first-order formula asserting the existence of a finite (possibly empty) $\prec$-monic reduced list $\mathcal{G}_x \subset k[T_1, \dots, T_m]$ satisfying Buchberger's S-polynomial criterion and the evaluation-kernel equivalence
+\[
+\forall P \in k[T_1, \dots, T_m], \quad \operatorname{NF}_{\mathcal{G}_x}(P) = 0 \;\Longleftrightarrow\; P(\mathbf{p}(x)) = 0,
+\]
+together with a common number field $E$ containing all coefficients of $\mathcal{G}_x$, such that every $g \in \mathcal{G}_x$ has $\deg(g) \le n$, $[E:\mathbb{Q}] \le B_0^n$, and maximum coefficient height $\le B_0^n$ (with the empty list having degree $0$ and height $0$). Thus $A_1$ and $E_1$ are explicit first-order formulas in the language of $T$, and $E_1(b, z, n)$ is monotone in $n$ since $B_0 \ge 2$. Quantifying directly over all listed Betti rows and algebraic lifts in $b$ avoids any need to recognize which integral realizes a given row inside a nonstandard model; in ordinary mathematics, the geometric construction of Section 6 supplies the actual row and lift.
+
+Suppose for contradiction that in some countably saturated model of $T$ (setting $\mathcal{R}$) there is a witness $z$ satisfying $A_1(\bar{b}, z)$ for which $E_1(\bar{b}, z, \bar{n})$ fails for every standard $n \ge 1$. Let $H_{\mathrm{id}}(\mathcal{I}) \ge 2$ be the infimum (attained minimum) of $\max([E:\mathbb{Q}], h(\mathcal{G}_x), 2)$ over all common number fields $E$ containing the coefficients of $\mathcal{G}_x$.
+\begin{itemize}
+\item If $\max_{g \in \mathcal{G}_x} \deg(g) > n$ for all standard $n$, pick any positive infinite integer $J$ and set $u := B_0^J$; then $u$ is positive infinite and $B_0 = u^{o(1)}$. By \S6.3 (\cite[Lemma 7.2]{OAI-ZP}), lifting to the fixed finite \'etale cover $\widetilde{S}_\lambda$ and evaluating the fixed algebraic de Rham coordinates $a_\alpha(x)$ yields \textbf{low} coordinates at scale $u$ (even though individual lifted degrees/heights may exceed $B_0$ by standard polynomial factors, they remain $\le u^{o(1)}$). Proposition 5.3(1) then forces $\max_{g \in \mathcal{G}_x} \deg(g)$ to be standard, contradiction.
+\item Otherwise $\max_{g \in \mathcal{G}_x} \deg(g)$ is standard, so $H_{\mathrm{id}}(\mathcal{I}) > B_0^n$ for every standard $n \ge 1$. Set $u := H_{\mathrm{id}}(\mathcal{I})$. Since $B_0 \ge 2$, $u$ is positive infinite and $B_0 = u^{o(1)}$, so by \S6.3 the lifted point $x$ and de Rham coordinates $a_\alpha(x)$ are \textbf{low} at scale $u$. Proposition 5.3(2) then yields a common number field $E$ for $\mathcal{G}_x$ with $\max([E:\mathbb{Q}], h(\mathcal{G}_x), 2) \le u^{o(1)} < u = H_{\mathrm{id}}(\mathcal{I})$, a contradiction.
+\end{itemize}
+
+Thus every witness satisfies $E_1(\bar{b}, z, \bar{n})$ for some standard $n$, and~\cite[Lemma 7.1]{OAI-ZP} computes $C_1$.
+
+\textbf{Part 2 (Polynomial transcendence measure $C_2$).}
+Let $A_2(b, z)$ assert that $z$ consists of a valid realization of $b$, an admissible convergent input $\mathcal{I}$ with lifted point $x \in \mathcal{U}_{\lambda,\tau}(k)$ and Betti row selection from $b$, and a polynomial $P \in k[T_1, \dots, T_m]$ with $P(\mathbf{p}(x)) \neq 0$ and joint arithmetic size $B = B(\mathcal{I}, P) \ge 2$. Let $E_2(b, z, n)$ assert $|P(\mathbf{p}(x))| \ge \exp(-B^n)$, which is monotone (increasing) in $n$ since $B \ge 2$.
+
+Suppose for contradiction that in a countably saturated model of $T$ there exists $z$ satisfying $A_2(\bar{b}, z)$ with $-\log |P(\mathbf{p}(x))| > B^n$ for every standard $n \ge 1$. Set $u := -\log |P(\mathbf{p}(x))|$. Then $u$ is positive infinite and $B = u^{o(1)}$. Hence:
+\begin{itemize}
+\item the monomial length of $P$ is at most $\binom{\deg P + m}{m} \le (B + 1)^m = u^{o(1)}$ (since $m$ is fixed in $\Phi$);
+\item by \S6.3 and~\cite[Lemma 7.2]{OAI-ZP}, the lifted point $x \in \mathcal{U}_{\lambda,\tau}(k)$, the de Rham coordinates $a_\alpha(x)$, and all coefficients of $P$ all lie in \textbf{one} common low number field of degree $\le u^{o(1)}$ with logarithmic heights $\le u^{o(1)}$ (note that lifting $x$ along the fixed standard cover $\widetilde{S}_\lambda \to S_\lambda$ may increase field degree and height above $B$ by fixed algebraic operations, yet keeps them $\le u^{o(1)}$).
+\end{itemize}
+
+Consequently, the pulled-back polynomial $Q(\sigma, \sigma^{-1}) := P\bigl(\psi_{1,x}(\sigma, \sigma^{-1}), \dots, \psi_{m,x}(\sigma, \sigma^{-1})\bigr)$ is a \textbf{low} polynomial at scale $u$ (\cite[Lemma 7.2]{OAI-ZP}): explicitly, if $D = \deg P \le B$, $s \le (B+1)^m$ is the number of terms of $P$, and $L \ge 1$ is the standard maximum number of terms of each coordinate map $\psi_{j,x}$, then at every place each expanded coefficient of $Q$ is bounded by products of local maxima with $1$ (with the term count $s L^D$ contributing only at archimedean places), giving logarithmic height at most
+\[
+\sum_{\text{coeff } c \text{ of } P} h(c) \;+\; D \sum_{j=1}^m \sum_{\text{coeff } a \text{ of } \psi_{j,x}} h(a) \;+\; \log s \;+\; D \log L \;=\; u^{o(1)},
+\]
+with no exponential height loss from repeated additions. By Theorem 5.2(1), the graph point $p = (x, c(x))$ has \textbf{gap} at scale $u$ and precision $g = 0$. Yet $|Q(c(x))| = |P(\mathbf{p}(x))| = e^{-u}$ is negligible at scale $u$ and $g = 0$, so gap forces $Q(c(x)) = P(\mathbf{p}(x)) = 0$, contradicting $A_2(\bar{b}, z)$. By~\cite[Lemma 7.1]{OAI-ZP} applied to the augmented theory $T$, we compute $C_2$, and setting $C_{\lambda,\tau} := \max(C_1, C_2)$ and $C := \max_{\lambda,\tau} C_{\lambda,\tau}$ completes the proof of Theorem 5.4 (and Theorem 1.3). 
+
+\end{proof}
+
+\section{Uniformity in the integral format}\label{sec:6}
+
+We finish Proposition 2.1 and check the passage from the geometric bounds to varying integrals. Fix $\Phi$. The parameter space $\mathcal A_\Phi$ is a finite disjoint union of affine coefficient spaces for the allowed formulas. An ordering of the real and imaginary data, and the truth tables of the sign conditions, are part of the discrete choices. With a specified algebraic branch, perform the real elimination in \S2.1 with all coefficient variables left free. This gives a fixed finite list of polynomials for each format. In particular the complexity of the sign description after elimination is independent of the arithmetic heights. We distinguish algebraic strata carrying the families from the finer semialgebraic pieces selecting the real integration cycles.
+
+\subsection{Simultaneous algebraic constructions}\label{subsec:6-1}
+
+First separate the loci on which a test becomes identically zero in the integration variables. Over a smooth irreducible locally closed coefficient stratum over $\mathbb Q$, take a projective embedded resolution over its function field for each of the finitely many sign arrangements, including infinity. A finite sequence of blowups with smooth centers, its projective embeddings and the smooth divisors with their intersections spread out over a dense open of the stratum. Shrink so that the centers are relatively smooth, the modifications are isomorphisms off the arrangements, and all nonempty intersections of the selected divisors are relatively smooth of the required codimension. These conditions can be checked in charts by equations and the relative Jacobian criterion. The equalities of Cartier divisors for the pulled back test functions and volume form, with their orders on the labeled divisors, spread out after further shrinking. Thus the monomial descriptions used in (2.1) hold on every fiber. A smooth divisor that splits into disjoint components in a fiber may keep one label and one section.
+
+On affine opens take finite homogeneous equations for the relative polar support. Equations cutting out that support set-theoretically suffice, and equality of the indicated zero sets is enforced over the open by elimination. The polynomial $F$ from \S2.1 now works fiberwise on real points. Remove its zero set algebraically, regardless of convergence. That the resulting affine open contains the needed compact set is a separate assertion, used only for convergent real inputs. Empty contributions can be suppressed. The vector bundles, sections and affine equations (2.2) give smooth affine families $R_\lambda\to S_\lambda$. One may take a relative closed embedding of each line bundle into a trivial bundle on the affine total base and use the induced norm in each complex fiber.
+
+Compactify each smooth affine generic fiber projectively, with resolution at infinity preserving the open fiber. Spread out and shrink to obtain smooth projective morphisms with relative simple normal crossings boundary together with the specified open family. Trivialize the requisite de Rham bundles on affine charts. The relative forms $\Omega$ give algebraic sections of the top cohomology bundles, by the relative de Rham complex and comparison with the logarithmic complex. In particular, on a dense open, their coordinates and the relations verifying the representatives are defined over the function field and spread out. One can compute them by the coherent presentations of~\cite[\S10.1]{OAI-ZP}. Equivalently on an affine chart with a basis of regular top forms, solve for the coordinates modulo exact forms by enumerating regular primitives over the function field, then spread the identities and cover the omitted strata separately.
+
+Repeat the entire construction on the reduced closed complement, decomposing into smooth irreducible pieces. Dimension decreases and there are only finitely many resulting families. Generic choices can be made by enumerating finite algebraic data and testing the indicated identities and open conditions. The procedure uses characteristic-zero resolution and finite algebraic calculations. Geometric components, charts and level structures may use finite extensions of the fixed ground field. In particular the coefficient stratification can be taken over $\mathbb Q$, with connected smooth bases over $k$ after base change and passage to components. Take a common refinement for the whole tuple before adjoining the Tate line. The finite \'etale covers trivializing the joint lattice modulo four and the sector charts may now be taken as in~\cite[\S\S6.1--3]{OAI-ZP}. A point of the base need only have a lift in the complex cover, not a real lift.
+
+\subsection{The possible Betti rows}\label{subsec:6-2}
+
+The condition of convergence is semialgebraic in the real coefficients by (2.1). Here the closure in (2.1) is taken \textbf{in each fiber}. Its definition by neighborhoods with the parameters fixed is a real first-order formula. The same applies to the sets $W$ and $C$ of \S2.2. Include the convergence condition and pull back the real parameter pieces to the complex level covers in real coordinates.
+
+On each sector apply Hardt's semialgebraic triviality theorem with compatibility for finitely many subsets~\cite[Theorem 4.1]{Cos26} to the family of underlying real spaces of the projective compactifications, marking their boundary, $C$ and $C\setminus W$. Refine into connected semialgebraic cells. Over a cell the trivialization identifies the open fibers and the marked subsets with a fixed tuple of spaces. Triangulate the fixed compact member $C$ compatibly with $C\setminus W$. In this model each oriented top chain of \S2.2 has coefficients in $\{1,-1\}$ on a fixed finite list of top simplices. Consequently only finitely many homology classes occur. If a particular choice is needed, orientations are read on smooth open pieces of the simplex interiors by the sign of a full-rank Jacobian in oriented local coordinates. Such pieces exist by semialgebraic smooth decomposition and dimension, and these signs can be selected by real elimination. This permits further finite subdivision. For boundedness alone the finite list suffices.
+
+A continuous trivialization on the cell induces a flat identification of its homology local system. Its transition to the chosen sector marking is thus one constant integral matrix on that cell, using homology modulo torsion. It can be determined at a single sample point by semialgebraic topology. This proves uniformity of the Betti rows even when the algebraic input approaches the boundary. No unrestricted paths or growing monodromy words are used.
+
+\subsection{Standard data and arithmetic bounds}\label{subsec:6-3}
+
+All the constructions for fixed $\Phi$ above take place before specializing the coefficient tuple. The finitely many algebraic choices have finite traces of polynomial identities, nonvanishing and smoothness tests, open covers and changes of frames. Semialgebraic partitions, compatible trivializations with their inverses and triangulations can be chosen over $k_{\mathbb R}$. Indeed, for any given finite format of their graphs the required existence, compatibility, continuity, homeomorphism and incidence tests are expressible over the real closed field. Use real closed field transfer and enumerate formats when necessary. To check homology comparisons between chosen finite representatives one may subdivide and use simplicial approximation on finite triangulations, using a deformation retract to a finite complex for an open complement. These fixed verifications persist in setting $\mathcal R$ by~\cite[\S\S7.2--3, 10.1]{OAI-ZP}. For the analytic identities one uses the uniform facts of change of variables, integration on semialgebraic chains, and the de Rham comparison inside the theory. No numerical value of a period has been inserted as standard data.
+
+Suppose now the input is low at the chosen scale. Coordinates in each stratum and on the finite level cover are obtained by fixed algebraic operations and selection from finite algebraic fibers. All such coordinates are low, by~\cite[Lemma 7.2]{OAI-ZP} or by elimination and the algebraic root bound. This includes the nonzero denominators inverted on chosen charts. Only a bounded number of extensions of bounded relative degree occur, so the input field and all the selected values lie in a \textbf{single} low number field. The relative de Rham entries used for $[\Omega]$ are low for the same reason. This assertion concerns algebraic coordinates of classes, not the comparison entries. In a Betti marking write $b$ for the homology row and $a$ for the de Rham column. If $c_x$ denotes Betti-to-de Rham comparison, each volume in (2.3) is
+\begin{equation}\label{eq:6-1}
+\theta^{-c} b\,c_x^{-1}a .
+\end{equation}
+The row $b$ ranges over a finite list independent of the arithmetic data. In direct sums with Tate and inverse coordinates this is a polynomial expression of standard bounded degree and low arithmetic size. Adding and subtracting the signed pieces, with $i$ for the imaginary parts, proves Proposition 2.1. Thus the comparison, elimination and separation arguments of \S5 apply with a common bound for each fixed format, including inputs whose coefficients have unbounded degree or height.
+
+\section{End-to-end decision algorithms and first-order real arithmetic with period constants}\label{sec:7}
+
+Combining the effective geometric reduction (Section 2), the computable uniform bounds of Theorem 5.4, certified numerical integration, Northcott enumeration over one common number field, and Tarski--Collins quantifier elimination~\cite{BPR06,Col75,Tar51} yields complete, terminating decision algorithms proving Theorems 1.2 and 1.4.
+
+\subsection{Certified numerical integration to arbitrary prescribed precision}\label{subsec:7-1}
+
+\begin{proposition}[Certified numerical approximation of Kontsevich--Zagier periods]\label{pro:7-1}
+Given an absolutely convergent raw Kontsevich--Zagier datum $\mathcal{I} = (n, G, f)$ over $k_{\mathbb{R}}$ and an integer $N \ge 1$, one can compute effectively a rational number $\tilde{p} \in \mathbb{Q}$ (or $\tilde{p} \in \mathbb{Q}[i]$ for complex periods) such that $|\tilde{p} - p(\mathcal{I})| < 2^{-N}$.
+\end{proposition}
+
+\begin{proof}
+By Section 2 (Theorem 1.1), $\mathcal{I}$ reduces effectively to a finite signed sum $p(\mathcal{I}) = \sum_{\alpha \in A} \varepsilon_\alpha \operatorname{vol}(G_\alpha)$ of Euclidean volumes of convergent open semialgebraic sets $G_\alpha \subset \mathbb{R}^{n_\alpha}$. If $A = \emptyset$ (no nonempty open pieces), return $\tilde{p} := 0$ immediately. Otherwise, for each \textbf{individual} volume piece $\alpha \in A$, Section 2.2 produces a closed smooth affine variety $R \subset \mathbb{A}^{N_0}$ of dimension $r = n_\alpha + c_\alpha$ over $k_{\mathbb{R}}$, an everywhere-regular algebraic top $r$-form $\Omega \in H^0(R, \Omega^r_{R/k_{\mathbb{R}}})$ (hence holomorphic and closed, $d\Omega = 0$, on the closed smooth submanifold $R(\mathbb{C}) \subset \mathbb{R}^{2 N_0}$), and a compact closed oriented semialgebraic $r$-cycle $\widetilde{\Gamma} \subset R(\mathbb{C})$ ($\partial \widetilde{\Gamma} = 0$) satisfying the exact volume identity
+\begin{equation}\label{eq:7-1}
+\int_{\widetilde{\Gamma}} \Omega \;=\; \theta^{c_\alpha} \operatorname{vol}(G_\alpha).
+\end{equation}
+
+Apply the effective Nash-simplex retraction of~\cite[Lemma 10.3 \& \S17.2]{OAI-ZP} to each individual closed cycle $\widetilde{\Gamma} \subset R(\mathbb{C}) \subset \mathbb{R}^{2 N_0}$:
+\begin{enumerate}
+\item Compute a finite semialgebraic triangulation of $\widetilde{\Gamma}$ over $k_{\mathbb{R}}$ in $\mathbb{R}^{2 N_0}$, realized as a closed oriented simplicial $r$-chain $\sum_\sigma \eta_\sigma \sigma$ ($\eta_\sigma \in \{\pm 1\}$, $\partial(\sum_\sigma \eta_\sigma \sigma) = 0$).
+\item Choose a compact semialgebraic neighborhood $W_0 \subset \mathbb{R}^{2 N_0}$ of $\widetilde{\Gamma}$ in ambient Euclidean space contained strictly inside the open locus where the Euclidean nearest point on the whole closed smooth affine submanifold $R(\mathbb{C})$ is unique and the restricted squared-distance Hessian on $R(\mathbb{C})$ is invertible. Such a neighborhood exists by the smooth tubular neighborhood theorem on a compact neighborhood of $\widetilde{\Gamma}$ in $R(\mathbb{C})$, and is certified effectively by real quantifier elimination (\cite{BPR06,Col75}) testing uniqueness and nonvanishing Hessian determinant of the squared-distance function on $R(\mathbb{C})$ (\cite[\S17.2]{OAI-ZP}); by the implicit function theorem, the nearest-point projection $\pi_{\mathrm{np}} : W_0 \to R(\mathbb{C})$ is real-analytic (Nash) throughout $W_0$. Subdivide the triangulation barycentrically until the piecewise-linear closed $r$-chain $\widetilde{\Gamma}_{\mathrm{PL}} = \sum_\sigma \eta_\sigma \sigma_{\mathrm{PL}}$ in $\mathbb{R}^{2 N_0}$ (having the exact same vertices and combinatorial boundary $\partial \widetilde{\Gamma}_{\mathrm{PL}} = 0$) and the straight-line homotopy between $\widetilde{\Gamma}$ and $\widetilde{\Gamma}_{\mathrm{PL}}$ lie strictly inside $W_0$ (verified at each subdivision step by real elimination).
+\item Because $\partial \widetilde{\Gamma} = \partial \widetilde{\Gamma}_{\mathrm{PL}} = 0$ and the retracted homotopy $\pi_{\mathrm{np}} \circ H$ remains inside $R(\mathbb{C})$ where $d\Omega = 0$, Stokes's theorem gives the \textbf{exact} individual volume identity
+\[
+\int_{\pi_{\mathrm{np}}(\widetilde{\Gamma}_{\mathrm{PL}})} \Omega \;=\; \int_{\widetilde{\Gamma}} \Omega \;=\; (2\pi i)^{c_\alpha} \operatorname{vol}(G_\alpha)
+\]
+with zero boundary-displacement error.
+\item Pulling back $\Omega$ along $\pi_{\mathrm{np}}$ to each standard closed simplex $\Delta^r$ of $\widetilde{\Gamma}_{\mathrm{PL}}$ yields a continuous real-analytic semialgebraic complex integrand $h_\sigma(t)\, dt_1 \cdots dt_r$ on $\Delta^r$. Real quantifier elimination computes an explicit rational upper bound $M_1$ for $|\nabla h_\sigma(t)|$ uniformly across all closed simplices $\Delta^r$.
+\item Subdividing each $\Delta^r$ into a uniform grid of mesh $\delta > 0$ small enough that the Lipschitz discretization error plus the certified interval-Newton evaluation error of $\pi_{\mathrm{np}}$ at all grid points produces a certified rational box enclosure of $\int_{\pi_{\mathrm{np}}(\widetilde{\Gamma}_{\mathrm{PL}})} \Omega$, dividing that box by a certified rational interval enclosure of $(2\pi i)^{c_\alpha}$ (via explicit rational Taylor or Machin bounds for $\pi$, propagating both numerator and denominator interval errors rigorously via interval arithmetic), and taking the real part yields a rational approximation $\tilde{v}_\alpha \in \mathbb{Q}$ with $|\tilde{v}_\alpha - \operatorname{vol}(G_\alpha)| < 2^{-N-1}/|A|$. Finally, summing $\tilde{p} := \sum_{\alpha \in A} \varepsilon_\alpha \tilde{v}_\alpha$ achieves $|\tilde{p} - p(\mathcal{I})| < 2^{-N}$ (and for complex data, applying this procedure to the real and imaginary components separately as in Section~\ref{subsec:8-1} gives $\tilde{p} \in \mathbb{Q}[i]$ with $|\tilde{p} - p(\mathcal{I})| < 2^{-N}$). 
+\end{enumerate}
+
+\end{proof}
+
+\subsection{Northcott superset enumeration over one common number field}\label{subsec:7-2}
+
+To avoid exact real-logarithm comparisons during enumeration, we construct an explicit finite \textbf{superset} controlled by an integer height overestimate.
+
+\begin{lemma}[Effective Northcott~\cite{Nor49} superset with common-field degree check]\label{lem:7-2}
+Given positive integers $m, D_0, d_0, H_0$ and a fixed effective standard monomial order $\prec$ on $k[T_1, \dots, T_m]$, set $H_1 := 2 d_0 H_0 + 2 d_0$. One can compute effectively a finite list $\mathcal{C}(m, D_0, d_0, H_0) \subset k[T_1, \dots, T_m]$ of monic (with respect to $\prec$) nonzero polynomials of total degree $\le D_0$ such that:
+\begin{enumerate}
+\item (Superset property.) $\mathcal{C}(m, D_0, d_0, H_0)$ contains every $\prec$-monic polynomial $P \in k[T_1, \dots, T_m]$ of total degree $\le D_0$ whose coefficients lie in one common number field of degree $\le d_0$ and have logarithmic Weil heights $\le H_0$;
+\item (Uniform arithmetic bound.) every $P \in \mathcal{C}(m, D_0, d_0, H_0)$ has all coefficients lying in \textbf{one} common number field $E_P \subset k$ of absolute degree $[E_P : \mathbb{Q}] \le d_0$, and every coefficient $\alpha$ of $P$ satisfies $h(\alpha) \le H_1$.
+\end{enumerate}
+Each element of $\mathcal{C}(m, D_0, d_0, H_0)$ is represented explicitly via a primitive element $\gamma_P$ of $E_P = \mathbb{Q}(\gamma_P)$ (minimal polynomial in $\mathbb{Z}[Z]$ and rational isolating box in $\mathbb{Q}[i]$) together with rational-polynomial expressions for all coefficients of $P$ in $\gamma_P$.
+\end{lemma}
+
+\begin{proof}
+Any $\alpha \in k$ with $[\mathbb{Q}(\alpha):\mathbb{Q}] = d \le d_0$ and $h(\alpha) \le H_0$ has primitive irreducible minimal polynomial $f_\alpha(Z) = \sum_{j=0}^d a_j Z^j \in \mathbb{Z}[Z]$ ($a_d > 0$) with Mahler measure $M(f_\alpha) = \exp(d \cdot h(\alpha)) \le \exp(d_0 H_0)$, so every integer coefficient satisfies
+\[
+|a_j| \;\le\; \binom{d}{j} M(f_\alpha) \;\le\; 2^{d_0} \exp(d_0 H_0) \;<\; 2^{d_0} \cdot 3^{d_0 H_0}.
+\]
+Enumerate all finitely many primitive polynomials $f \in \mathbb{Z}[Z]$ of degree $1 \le d \le d_0$ with $|a_j| \le 2^{d_0} 3^{d_0 H_0}$, retain those irreducible over $\mathbb{Q}$, and isolate all their complex roots into pairwise disjoint open rational squares in $\mathbb{Q}[i]$. This produces a finite set $\mathcal{L}_0 \subset k$ containing every $\alpha \in k$ of degree $\le d_0$ and height $\le H_0$. Conversely, by Landau's inequality $M(f) \le \|f\|_2 \le (d_0 + 1) 2^{d_0} 3^{d_0 H_0}$, every $\alpha \in \mathcal{L}_0$ obeys
+\[
+h(\alpha) \;=\; \frac{1}{d} \log M(f) \;\le\; \log(d_0 + 1) + d_0 \log 2 + d_0 H_0 \log 3 \;<\; 2 d_0 H_0 + 2 d_0 \;=\; H_1.
+\]
+
+Now enumerate all $\prec$-monic coefficient tuples $(c_\nu)_{|\nu| \le D_0}$ drawn from $\mathcal{L}_0 \cup \{0\}$. For each tuple, compute an explicit primitive element $\gamma_P$ for the compositum $E_P = \mathbb{Q}(\{c_\nu\})$ with its minimal polynomial $f_{\gamma_P} \in \mathbb{Z}[Z]$ and isolating box (via standard resultant and algebraic-number arithmetic over $\mathbb{Q}$, using the isolating boxes to track the exact complex embedding), and include $P$ in $\mathcal{C}(m, D_0, d_0, H_0)$ if and only if $\deg(f_{\gamma_P}) = [E_P:\mathbb{Q}] \le d_0$. Both properties (1) and (2) hold immediately. 
+
+\end{proof}
+
+\subsection{Complete algorithm for the reduced \texorpdfstring{Gr\"obner}{Groebner} basis of \texorpdfstring{$I_k(\mathbf{p})$}{Ik(p)} (proof of Theorem~\ref{thm:1-2})}\label{subsec:7-3}
+
+\begin{theorem}[Algorithm computing the reduced Gr\"obner basis of $I_k(\mathbf{p})$---Proof of Theorem 1.2]\label{thm:7-3}
+There is an effective algorithm that, given any finite tuple $\mathcal{I} = (\mathcal{I}_1, \dots, \mathcal{I}_m)$ of raw Kontsevich--Zagier integral data over $k_{\mathbb{R}}$ (or complex data via real and imaginary parts) and a fixed effective standard monomial order $\prec$ on $k[T_1, \dots, T_m]$:
+\begin{enumerate}
+\item decides whether every $\mathcal{I}_j$ is absolutely convergent (Section 2, Theorem 1.1), halting with ``divergent'' if any integral diverges; and
+\item when all $\mathcal{I}_j$ converge absolutely, computes the unique \textbf{reduced Gr\"obner basis} $\mathcal{G} \subset k[T_1, \dots, T_m]$ (with respect to $\prec$) of the full algebraic relation ideal $I_k(\mathbf{p}) = \{P \in k[T_1, \dots, T_m] : P(p_1, \dots, p_m) = 0\}$ over $k = \overline{\mathbb{Q}}$, represented over its minimal number field of definition.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Given $\mathcal{I} = (\mathcal{I}_1, \dots, \mathcal{I}_m)$:
+\begin{itemize}
+\item \textbf{Step 1 (Convergence test and format):} Run the exact SNC orthant convergence test of Section 2 (Theorem 1.1) on every $\mathcal{I}_j$. If any diverges, output ``divergent'' and halt. Otherwise read off the discrete format $\Phi$ and compute an explicit integer upper bound $B_0 \ge 2$ for $B_0(\mathcal{I})$ (from the degree of the common defining field $K_{\mathrm{in}}$ of the input polynomials and the integer Landau overestimate of their coefficient heights).
+\item \textbf{Step 2 (Computable exponent):} Run Theorem 5.4 on the discrete format $\Phi$ and fixed effective order $\prec$ to compute the format-uniform positive integer $C = C(\Phi, \prec)$ (for complex tuples, we run Steps 1--5 on the $2m$ real and imaginary components and then eliminate $T_j - U_j - i V_j$ as in Section~\ref{subsec:8-1}). (If one only desires a decision for the single fixed input $\mathcal{I}$ without stratifying $\mathcal{A}_\Phi$, running the same~\cite[Lemma 7.1]{OAI-ZP} search directly on the point finite record of Proposition 4.3 over $S = \operatorname{Spec}(k)$ computes a single-input exponent $C_{\mathcal{I}}$---distinct from the format exponent $C(\Phi, \prec)$, with separation still quantified over all test polynomials $P$---which already suffices for Steps 3--5 below.)
+\item \textbf{Step 3 (Northcott superset and exact rational separation threshold):} Set
+\[
+D_0 := C, \qquad d_0 := B_0^C, \qquad H_0 := B_0^C, \qquad H_1 := 2 d_0 H_0 + 2 d_0,
+\]
+and compute the finite superset $\mathcal{C} := \mathcal{C}(m, D_0, d_0, H_0)$ via Lemma 7.2. For every $P \in \mathcal{C}$, the compositum $K_P := K_{\mathrm{in}} \cdot E_P$ containing all coefficients of both $\mathcal{I}$ and $P$ has degree $[K_P:\mathbb{Q}] \le B_0 d_0$, and all coefficients have heights $\le H_1$. Setting the explicit integer
+\[
+B_{\mathrm{sep}} \;:=\; \max\bigl(D_0,\; B_0 d_0,\; H_1,\; 2\bigr)
+\]
+and the purely rational threshold $\tau := 3^{-B_{\mathrm{sep}}^C} \in \mathbb{Q}_{>0}$, every $P \in \mathcal{C}$ obeys $B(\mathcal{I}, P) \le B_{\mathrm{sep}}$, so Theorem 5.4(2) (and $e < 3$) guarantees
+\[
+P(\mathbf{p}) = 0 \qquad \text{or} \qquad |P(\mathbf{p})| \;\ge\; \exp\!\bigl(-B_{\mathrm{sep}}^C\bigr) \;>\; \tau.
+\]
+\item \textbf{Step 4 (Certified numerical vanishing test):} Using Proposition 7.1, compute certified rational approximations $\tilde{p}_1, \dots, \tilde{p}_m$ of $p_1, \dots, p_m$ and refine the isolating boxes of the coefficients of each $P \in \mathcal{C}$ to explicit precision fine enough that the resulting rational evaluation $\tilde{v}_P \in \mathbb{Q}[i]$ satisfies $|\tilde{v}_P - P(\mathbf{p})| < \tau/4$. Form (using exact rational arithmetic on $|\tilde{v}_P|^2 < (\tau/2)^2$)
+\[
+\mathcal{S} \;:=\; \Bigl\{P \in \mathcal{C} \;:\; |\tilde{v}_P| < \frac{\tau}{2}\Bigr\}.
+\]
+By the triangle inequality, $P(\mathbf{p}) = 0 \implies |\tilde{v}_P| < \tau/4 < \tau/2$, while $P(\mathbf{p}) \neq 0 \implies |P(\mathbf{p})| > \tau \implies |\tilde{v}_P| > 3\tau/4 > \tau/2$. Hence $\mathcal{S} = \{P \in \mathcal{C} : P(\mathbf{p}) = 0\} \subseteq I_k(\mathbf{p})$.
+\item \textbf{Step 5 (Exact reduced Gr\"obner basis assembly and minimal field):} By Theorem 5.4(1) and Lemma 7.2(1), every element of the true unique reduced Gr\"obner basis $\mathcal{G}$ of $I_k(\mathbf{p})$ belongs to $\mathcal{C}$ and vanishes at $\mathbf{p}$, so $\mathcal{G} \subseteq \mathcal{S} \subseteq I_k(\mathbf{p})$, giving $\langle \mathcal{S} \rangle = I_k(\mathbf{p})$ exactly. Compute an explicit primitive element for the finite number field $E_{\mathcal{S}}$ generated by the coefficients of $\mathcal{S}$ and run Buchberger's algorithm~\cite{Buc65} with full interreduction and $\prec$-monic normalization over $E_{\mathcal{S}}$ to obtain $\mathcal{G}$. Because the reduced Gr\"obner basis of $I_k(\mathbf{p})$ with respect to $\prec$ is unique, its coefficients are fixed by every automorphism of $k$ stabilizing $I_k(\mathbf{p})$; recomputing a primitive element from the final reduced coefficients of $\mathcal{G}$ (using standard field-membership / minimal-polynomial reduction) expresses $\mathcal{G}$ over its canonical minimal field of definition. 
+\end{itemize}
+
+\end{proof}
+
+\subsection{Decidability of first-order real arithmetic with period constants (proof of Theorem~\ref{thm:1-4})}\label{subsec:7-4}
+
+\begin{theorem}[Decidability of $\mathrm{Th}(\mathbb{R}; +, \cdot, <, p_1, \dots, p_m)$ and period decision problems---Proof of Theorem 1.4]\label{thm:7-4}
+Given any finite tuple $\mathcal{I} = (\mathcal{I}_1, \dots, \mathcal{I}_m)$ of absolutely convergent real Kontsevich--Zagier integral data defining real periods $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{R}^m$, the complete first-order theory
+\[
+\mathrm{Th}\bigl(\mathbb{R};\; +,\; -,\; \cdot,\; 0,\; 1,\; <,\; p_1, \dots, p_m\bigr)
+\]
+is \textbf{decidable} (uniformly in the input datum $\mathcal{I}$). In particular, the following are all algorithmically decidable from raw convergent integral data:
+\begin{enumerate}
+\item Equality $p_1 = p_2$ and exact strict ordering $p_1 < p_2$, $p_1 = p_2$, or $p_1 > p_2$ (including semialgebraic volume comparison $\operatorname{vol}(G_1) \mathrel{\lesseqgtr} \operatorname{vol}(G_2)$ in arbitrary dimensions);
+\item Algebraicity $p_j \in k$ (and computation of the exact minimal polynomial over $\mathbb{Q}$ and isolating interval when algebraic);
+\item Exact transcendence degree $\operatorname{trdeg}_k k(p_1, \dots, p_m)$, selection of a transcendence basis, and algebraic independence of $(p_1, \dots, p_m)$ over $k$;
+\item Existence of real solutions to any finite system of polynomial equations and inequalities whose coefficients are explicit polynomials in $(p_1, \dots, p_m)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First run Theorem 7.3 on $\mathcal{I}$ to compute the exact reduced Gr\"obner basis $\mathcal{G} \subset k[T_1, \dots, T_m]$ of $I_k(\mathbf{p})$ with respect to $\prec$. Given any first-order sentence $\varphi(c_1, \dots, c_m)$ in the ordered-ring language augmented by constant symbols $c_1, \dots, c_m$ interpreted as $p_1, \dots, p_m \in \mathbb{R}$:
+\begin{enumerate}
+\item \textbf{Quantifier elimination:} Replace $c_1, \dots, c_m$ by free variables $T_1, \dots, T_m$ and apply Tarski--Collins quantifier elimination~\cite{BPR06,Col75,Tar51} for real closed fields (RCF) to $\varphi(T_1, \dots, T_m)$. This computes an RCF-equivalent quantifier-free formula $\psi(T_1, \dots, T_m)$, a finite Boolean combination of atomic formulas $P_r(T_1, \dots, T_m) = 0$ and $P_r(T_1, \dots, T_m) > 0$ with explicit polynomials $P_1, \dots, P_s \in \mathbb{Z}[T_1, \dots, T_m]$.
+\item \textbf{Exact sign evaluation at $\mathbf{p}$:} For each $r \in \{1, \dots, s\}$:
+\begin{itemize}
+\item Compute the normal form $\operatorname{NF}_{\mathcal{G}}(P_r)$ of $P_r$ modulo $\mathcal{G}$ over the finite coefficient field of $\mathcal{G}$. Because $\mathcal{G}$ is a Gr\"obner basis of $I_k(\mathbf{p})$, we have $P_r(\mathbf{p}) = 0$ if and only if $\operatorname{NF}_{\mathcal{G}}(P_r) = 0$.
+\item If $\operatorname{NF}_{\mathcal{G}}(P_r) = 0$, record $\operatorname{sgn}(P_r(\mathbf{p})) = 0$.
+\item If $\operatorname{NF}_{\mathcal{G}}(P_r) \neq 0$, then $P_r(\mathbf{p}) \in \mathbb{R} \setminus \{0\}$ is guaranteed nonzero. Using Proposition 7.1, compute certified rational interval enclosures $[a_t, b_t] \ni P_r(\mathbf{p})$ of width $b_t - a_t < 2^{-t}$ for $t = 1, 2, 3, \dots$ until either $a_t > 0$ or $b_t < 0$. Because $P_r(\mathbf{p}) \neq 0$, termination is guaranteed (at or before $2^{-t} < \frac{1}{2}\exp(-B(\mathcal{I}, P_r)^C)$ by Theorem 5.4(2)), returning the exact sign $\operatorname{sgn}(P_r(\mathbf{p})) \in \{+1, -1\}$.
+\end{itemize}
+\item \textbf{Boolean evaluation:} Substitute the exact truth values of all atomic formulas into $\psi$ to decide $\mathbb{R} \models \varphi(p_1, \dots, p_m)$.
+\end{enumerate}
+
+Consequences (1) and (4) are immediate specializations of $\mathrm{Th}(\mathbb{R}; +, \cdot, <, p_1, \dots, p_m)$. Consequences (2) and (3) follow directly from $\mathcal{G}$:
+\begin{itemize}
+\item $p_j \in k$ if and only if the elimination ideal $I_k(\mathbf{p}) \cap k[T_j]$ (computed by Gr\"obner basis conversion to an elimination order eliminating $\{T_\ell : \ell \neq j\}$) is nonzero, in which case its unique monic generator is $T_j - \alpha$ with $\alpha = p_j \in k$ (and the minimal polynomial over $\mathbb{Q}$ is computed directly from $\alpha$, or via $I_k(\mathbf{p}) \cap \mathbb{Q}[T_j]$);
+\item for every subset $S \subseteq \{1, \dots, m\}$, the subtuple $(p_j)_{j \in S}$ is algebraically independent over $k$ if and only if the elimination ideal $I_k(\mathbf{p}) \cap k[T_j : j \in S]$ is $\{0\}$ (decided directly by computing a Gr\"obner basis of $I_k(\mathbf{p})$ under a block elimination order eliminating $\{T_\ell : \ell \notin S\}$). Testing all $2^m$ subsets $S \subseteq \{1, \dots, m\}$ directly by elimination---or choosing a subset $S$ of \textbf{maximum cardinality} satisfying $\langle \operatorname{LT}_\prec(\mathcal{G}) \rangle \cap k[T_j : j \in S] = \{0\}$ (each such subset is algebraically independent over $k$, and by~\cite{KW88} the maximum cardinality of such subsets equals the Krull dimension $\operatorname{trdeg}_k k(p_1, \dots, p_m)$ of $k[T_1, \dots, T_m] / I_k(\mathbf{p})$)---yields the exact transcendence degree $\operatorname{trdeg}_k k(p_1, \dots, p_m)$ and an explicit transcendence basis, with full algebraic independence equivalent to $\mathcal{G} = \emptyset$. 
+\end{itemize}
+
+\end{proof}
+
+\section{Applications and structural consequences}\label{sec:8}
+
+We record explicitly how Theorems 1.1--1.3 yield every decision procedure of Theorem 1.4 and clarify the structural boundaries of the method.
+
+\subsection{Complex periods and algebraic integrands}\label{subsec:8-1}
+
+\begin{proposition}[Reduction of complex data and algebraic integrands]\label{pro:8-1}
+Let $\mathcal{I} = (n, G, f)$ be a real raw integral datum in which $f : G \to \mathbb{R}$ is an algebraic function specified by a semialgebraic graph $\Gamma_f \subset G \times \mathbb{R}$ defined over $k_{\mathbb{R}}$ (with $\Gamma_f$ single-valued almost everywhere on $G$). Define the positive and negative strict hypographs
+\[
+G^+ \;:=\; \bigl\{(x, y) \in G \times \mathbb{R} \;:\; \exists z \in \mathbb{R},\; (x, z) \in \Gamma_f \;\wedge\; 0 < y < z\bigr\},
+\]
+\[
+G^- \;:=\; \bigl\{(x, y) \in G \times \mathbb{R} \;:\; \exists z \in \mathbb{R},\; (x, z) \in \Gamma_f \;\wedge\; z < y < 0\bigr\}.
+\]
+Then:
+\begin{enumerate}
+\item Tarski--Seidenberg real quantifier elimination over $k_{\mathbb{R}}$ constructs quantifier-free semialgebraic descriptions of $G^+$ and $G^-$ in $\mathbb{R}^{n+1}$ explicitly from $\Gamma_f$;
+\item the integral $\int_G |f(x)|\,dx$ converges if and only if both $\operatorname{vol}_{n+1}(G^+) < \infty$ and $\operatorname{vol}_{n+1}(G^-) < \infty$ (decidable by Theorem 1.1 applied to $(n+1, G^\pm, 1)$); and
+\item whenever convergent, $\int_G f(x)\,dx = \operatorname{vol}_{n+1}(G^+) - \operatorname{vol}_{n+1}(G^-)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Tonelli's theorem on the measurable subsets $G^\pm \subset \mathbb{R}^{n+1}$ (since $\Gamma_f$ is semialgebraic and single-valued outside a lower-dimensional subset of $G$, which has Lebesgue measure zero),
+\[
+\operatorname{vol}_{n+1}(G^+) \;=\; \int_G \max\bigl(f(x), 0\bigr)\,dx, \qquad \operatorname{vol}_{n+1}(G^-) \;=\; \int_G \max\bigl(-f(x), 0\bigr)\,dx.
+\]
+Hence $\int_G |f(x)|\,dx = \operatorname{vol}_{n+1}(G^+) + \operatorname{vol}_{n+1}(G^-) < \infty$ if and only if both volumes are finite, in which case $\int_G f(x)\,dx = \operatorname{vol}_{n+1}(G^+) - \operatorname{vol}_{n+1}(G^-)$. Because $G^\pm$ are first-order definable over the real closed field $k_{\mathbb{R}}$, Collins's cylindrical algebraic decomposition~\cite{BPR06,Col75} eliminates the existential quantifier $\exists z$ effectively over $k_{\mathbb{R}}$, producing explicit quantifier-free polynomial descriptions of $G^\pm$ (and uniformly within a bounded discrete format $\Phi'$ computable from $\Phi$).
+\end{proof}
+
+For a tuple of complex raw integral data $(\mathcal{I}_{j,\mathrm{Re}}, \mathcal{I}_{j,\mathrm{Im}})_{j=1}^m$ representing $p_j = a_j + i b_j$ ($a_j, b_j \in \mathbb{R}$), we first run Theorem 1.2 on the $2m$-tuple of real periods $(a_1, b_1, \dots, a_m, b_m)$ to obtain the reduced Gr\"obner basis $\mathcal{G}_{\mathbb{R}}$ of the real/imaginary relation ideal $I_k(a_1, b_1, \dots, a_m, b_m) \subset k[U_1, V_1, \dots, U_m, V_m]$. Adjoining the linear defining polynomials $T_j - U_j - i V_j$ ($1 \le j \le m$) in $k[U_1, V_1, \dots, U_m, V_m, T_1, \dots, T_m]$ and eliminating $U_1, V_1, \dots, U_m, V_m$ via a block elimination monomial order yields the exact reduced Gr\"obner basis $\mathcal{G}$ of $I_k(p_1, \dots, p_m) \subset k[T_1, \dots, T_m]$ with respect to $\prec$. Moreover, this elimination establishes the format-uniform complex ideal complexity bound of Theorem~\ref{thm:1-3}(2) with an explicit computable exponent $C'(\Phi_{\mathrm{real}}, \prec)$: by Theorem~\ref{thm:1-3}(2) for $\Phi_{\mathrm{real}}$, the reduced Gr\"obner basis $\mathcal{G}_{\mathbb{R}}$ has total degree at most $C_{\mathrm{real}}$ (hence belongs to a finite computable list of monomial support patterns depending only on $\Phi_{\mathrm{real}}$) with all coefficients in a single number field $E_{\mathbb{R}}$ of degree and height at most $B_0^{C_{\mathrm{real}}}$. Adjoining $T_j - U_j - i V_j$ produces an elimination ideal over $E_{\mathbb{R}}(i)$ (of degree at most $2 B_0^{C_{\mathrm{real}}}$ and height at most $B_0^{C_{\mathrm{real}}}$) drawn from finitely many fixed support patterns; by the consistent finite-branching Buchberger tree argument of Proposition~\ref{pro:5-3} (whose maximum depth and output degree over all finitely many support patterns are computable via proof search or Dub\'e-type bounds), computing $\mathcal{G}$ uses a computable bounded number of field operations in $E_{\mathbb{R}}(i)$, yielding total degree at most $C'(\Phi_{\mathrm{real}}, \prec)$ and coefficients in $E_{\mathbb{R}}(i)$ of degree and height at most $B_0^{C'(\Phi_{\mathrm{real}}, \prec)}$. Conversely, because distinct monomials $T^\nu$ expand under $T_j \mapsto U_j + i V_j$ into sums of monomials $U^\alpha V^\beta$ with disjoint supports ($\alpha_j + \beta_j = \nu_j$) and binomial coefficients bounded by $2^{\deg P}$, every nonzero polynomial $P \in k[T_1, \dots, T_m]$ expands to a nonzero polynomial $\widetilde{P} \in k[U_1, V_1, \dots, U_m, V_m]$ of the same degree with $h(\widetilde{P}) \le h(P) + (\deg P)\log 2 \le 2B$ and common field degree $[K(i):\mathbb{Q}] \le 2[K:\mathbb{Q}] \le 2B$. Since $(2B)^{C_{\mathrm{real}}} \le B^{2 C_{\mathrm{real}}}$ for $B \ge 2$, the format-uniform transcendence measure of Theorem 1.3(1) passes directly from real $2m$-tuples to complex $m$-tuples with explicit exponent $C_{\mathbb{C}} = 2 C_{\mathrm{real}}$.
+
+\subsection{Derived decision procedures from the reduced \texorpdfstring{Gr\"obner}{Groebner} basis}\label{subsec:8-2}
+
+Let $\mathbf{p} = (p_1, \dots, p_m) \in \mathbb{C}^m$ be a convergent tuple of Kontsevich--Zagier periods with real and imaginary parts $p_j = a_j + i b_j$ ($a_j, b_j \in \mathbb{R}$), let $\mathcal{G}_{\mathbb{R}} \subset k[U_1, V_1, \dots, U_m, V_m]$ be the reduced Gr\"obner basis of the real/imaginary relation ideal $I_k(a_1, b_1, \dots, a_m, b_m)$ from Section 8.1, and let $\mathcal{G} = \{g_1, \dots, g_s\} \subset k[T_1, \dots, T_m]$ be the reduced Gr\"obner basis of the prime ideal $I_k(\mathbf{p})$ computed by Theorem 1.2. Every complex algebraic task in Theorem 1.4(1)--(3) reduces purely algebraically to $\mathcal{G}$, while all real-coordinate equality and ordering tests (such as $\operatorname{Re} p_i \mathrel{\lesseqgtr} \operatorname{Re} p_j$, which is not in general determined by the complex ideal $I_k(\mathbf{p})$ alone) use $\mathcal{G}_{\mathbb{R}}$ together with certified numerical refinement:
+
+\begin{enumerate}
+\item \textbf{Polynomial vanishing and period equality:} For any explicit polynomial $P \in k[T_1, \dots, T_m]$, we have $P(\mathbf{p}) = 0$ if and only if the normal form $\operatorname{NF}_{\mathcal{G}}(P)$ under multivariate polynomial division by $\mathcal{G}$ equals $0$. In particular, $p_i = p_j$ holds if and only if $\operatorname{NF}_{\mathcal{G}}(T_i - T_j) = 0$.
+\item \textbf{Exact ordering of real periods and semialgebraic volume comparison:} Given two convergent real periods $a, b \in \mathbb{R}$ (for instance, $\operatorname{Re} p_i$ and $\operatorname{Re} p_j$, or the volumes of two finite-volume semialgebraic sets $G_1 \subset \mathbb{R}^{n_1}$ and $G_2 \subset \mathbb{R}^{n_2}$ over $k_{\mathbb{R}}$), first test $a = b$ via normal-form reduction $\operatorname{NF}_{\mathcal{G}_{\mathbb{R}}}(U_i - U_j) = 0$ modulo the real/imaginary relation ideal $\mathcal{G}_{\mathbb{R}}$ of Section 8.1. If $a \neq b$, compute certified rational approximations $\tilde{a}_N, \tilde{b}_N \in \mathbb{Q}$ with $|a - \tilde{a}_N| < 2^{-N}$ and $|b - \tilde{b}_N| < 2^{-N}$ (Section 7.1), incrementing $N = 1, 2, \dots$ until $|\tilde{a}_N - \tilde{b}_N| > 2^{1-N}$. Since $a \neq b$, termination is guaranteed (in fact within $N \le \lceil B^C / \log 2 \rceil + 2$ steps by Theorem 1.3(1)), and the sign of $\tilde{a}_N - \tilde{b}_N$ equals the exact sign of $a - b$.
+\item \textbf{Algebraicity and exact minimal polynomials:} By elimination (using a lexicographic order putting $T_j$ last, or computing $I_k(\mathbf{p}) \cap k[T_j]$ from $\mathcal{G}$), $p_j$ is algebraic over $\mathbb{Q}$ if and only if $I_k(\mathbf{p}) \cap k[T_j] \neq (0)$. Because $I_k(\mathbf{p})$ is prime and $k = \overline{\mathbb{Q}}$ is algebraically closed, $I_k(\mathbf{p}) \cap k[T_j]$ is nonzero if and only if it is generated by a linear polynomial $T_j - \alpha_j$ with $\alpha_j \in k$; the minimal polynomial of $\alpha_j$ over $\mathbb{Q}$ and its isolating box are read directly from the encoding of $\alpha_j$.
+\item \textbf{Exact transcendence degree, transcendence basis, and algebraic independence:} Since $I_k(\mathbf{p}) = \ker(k[T_1, \dots, T_m] \to k[\mathbf{p}])$ is a prime ideal, the transcendence degree $\operatorname{trdeg}_k k(\mathbf{p})$ equals the Krull dimension $\dim(k[T_1, \dots, T_m]/I_k(\mathbf{p}))$, which is computed combinatorially from the leading monomials $\operatorname{LM}_\prec(\mathcal{G})$ as the maximum cardinality of a subset $S \subset \{1, \dots, m\}$ such that no element of $\operatorname{LM}_\prec(\mathcal{G})$ involves only variables in $\{T_i : i \in S\}$ (Kredel--Weispfenning~\cite{KW88}). Every such subset $S$ is algebraically independent over $k$ (though the converse need not hold for non-maximal independent subsets), so any maximizing subset $S$ yields an explicit transcendence basis $\{p_i : i \in S\}$ of $k(\mathbf{p})/k$; algebraic independence of an arbitrary specified subtuple $\{p_i : i \in S'\}$ is decided directly by testing whether the elimination ideal $I_k(\mathbf{p}) \cap k[T_i : i \in S'] = (0)$.
+\item \textbf{Rational field membership:} To decide whether $p_j \in k(p_1, \dots, p_{j-1})$ (and produce an explicit rational representation when true), let $J := I_k(\mathbf{p}) \cap k[T_1, \dots, T_j]$ and $J' := I_k(\mathbf{p}) \cap k[T_1, \dots, T_{j-1}]$, and let $L := \operatorname{Frac}(k[T_1, \dots, T_{j-1}]/J')$. Compute the monic greatest common divisor $m_j(T_j) \in L[T_j]$ of the images in $L[T_j]$ of the generators of $J$ (obtained from a Gr\"obner basis of $J$ under an elimination order with $T_j \succ T_1, \dots, T_{j-1}$). If all generators vanish identically in $L[T_j]$ (equivalently, the extended ideal $J \cdot L[T_j]$ is the zero ideal), then $p_j$ is transcendental over $k(p_1, \dots, p_{j-1})$ and the algorithm returns false. Otherwise $m_j(T_j)$ is the minimal polynomial of $p_j$ over $L$ (since $J$ is prime), so $p_j \in k(p_1, \dots, p_{j-1})$ if and only if $\deg_{T_j} m_j = 1$, in which case clearing denominators gives $h_1(T_1, \dots, T_{j-1}) T_j - h_0(T_1, \dots, T_{j-1}) \in J$ with $h_1 \notin J'$ and hence $p_j = h_0(p_1, \dots, p_{j-1})/h_1(p_1, \dots, p_{j-1})$.
+\end{enumerate}
+
+\subsection{First-order real sentences with period parameters and structural remarks}\label{subsec:8-3}
+
+By Tarski's quantifier elimination for real closed fields~\cite{BPR06,Col75,Tar51}, every first-order sentence $\varphi$ in the language $\mathcal{L}_{\mathrm{or}}(a_1, b_1, \dots, a_m, b_m) = \{+, \cdot, <, 0, 1, a_1, b_1, \dots, a_m, b_m\}$ (where $a_j = \operatorname{Re} p_j$ and $b_j = \operatorname{Im} p_j$ are the real and imaginary parts of a convergent tuple of Kontsevich--Zagier periods) is algorithmically equivalent over $\mathbb{R}$ to a quantifier-free Boolean combination of atomic formulas $Q_\nu(a_1, b_1, \dots, a_m, b_m) = 0$ and $Q_\nu(a_1, b_1, \dots, a_m, b_m) > 0$ with explicit polynomials $Q_\nu \in \mathbb{Z}[U_1, V_1, \dots, U_m, V_m]$. Applying Theorem 7.4 (Section 7.4) to the $2m$-tuple of real periods $(a_1, b_1, \dots, a_m, b_m)$---using the real/imaginary ideal basis $\mathcal{G}_{\mathbb{R}}$ of Section 8.1 for every polynomial zero test, followed by certified numerical sign refinement whenever $Q_\nu(\mathbf{a}, \mathbf{b}) \neq 0$---decides the truth of $\varphi$, establishing Theorem 1.4(4) for arbitrary real and complex period tuples. In particular, the solvability in $\mathbb{R}^d$ of any finite system of polynomial equations and inequalities whose coefficients are explicit polynomials in real and imaginary parts of Kontsevich--Zagier periods---and likewise the solvability in $\mathbb{C}^d$ of polynomial systems with equations and real-coordinate inequalities---is decidable.
+
+Finally, we note the conceptual distinction between Theorem 1.2 and the formal Kontsevich--Zagier Period Conjecture~\cite[Conjecture 1]{KZ01}. Theorem 1.5 shows that all polynomial relations among periods of an algebraic pair $(X, Y)/k$ are governed by the $k$-descent of the Mumford--Tate orbit $c \cdot \operatorname{MT}(H^*(X, Y))_{\mathbb{C}}$, which is cut out by Betti Hodge tensors and their algebraic de Rham comparison images. While this completely determines $I_k(\mathbf{p})$ both theoretically and algorithmically, it does not assert that these relations are generated by Kontsevich--Zagier's three formal integral moves (additivity, change of variables, and Stokes's formula), nor does it assert equality between $\operatorname{MT}(H^*(X, Y))$ and the Nori motivic Galois group $G_{\mathrm{mot}}(H^*(X, Y))$. Likewise, Theorem 1.5 establishes the Hodge-theoretic period equality $\operatorname{trdeg}_k k(P(H^*(X, Y))) = \dim \operatorname{MT}(H^*(X, Y))$ over $\overline{\mathbb{Q}}$ for arbitrary algebraic pairs $(X, Y)/\overline{\mathbb{Q}}$, complementing the \emph{relative} Grothendieck--Andr\'e period theorem for mixed Nori motives over transcendental base extensions in~\cite{LL26}.
+
+\section{Discussion}\label{sec:discussion}
+
+We highlight two natural open directions lying beyond Theorems~\ref{thm:1-1}--\ref{thm:1-5}.
+
+First, Theorem~\ref{thm:1-2} solves Kontsevich and Zagier's algorithmic Problem~1~\cite[\S1.2]{KZ01} via the Mumford--Tate torsor $T_x$ and certified numerical integration, while Theorem~\ref{thm:1-5} proves the Hodge-theoretic period equality $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y))) = \dim\operatorname{MT}(H^*(X,Y))$ for all separated finite-type pairs over $\overline{\mathbb{Q}}$. Two deeper structural questions remain open: whether $\operatorname{MT}(H^*(X,Y))$ always coincides with the Nori motivic Galois group $G_{\mathrm{mot}}(H^*(X,Y))$, and whether Kontsevich and Zagier's three formal integral moves~\cite[Conjecture~1]{KZ01} generate the output of Theorem~\ref{thm:1-2}:
+
+\begin{conjecture}[Effective formal move generation]\label{conj:formal-moves}
+For every convergent tuple $\mathbf{p} = (p_1, \dots, p_m)$ of numerical Kontsevich--Zagier periods, every generator in the reduced Gr\"obner basis of $I_{\overline{\mathbb{Q}}}(\mathbf{p})$ computed by Theorem~\ref{thm:1-2} admits an explicit derivation via finitely many formal applications of additivity, algebraic change of variables, and Stokes's formula.
+\end{conjecture}
+
+Second, because the uniform exponent $C(\Phi,\prec)$ in Theorem~\ref{thm:1-3} is extracted via first-order proof search~\cite[Lemma~7.1]{OAI-ZP}, Theorems~\ref{thm:1-2}--\ref{thm:1-4} establish Turing decidability and computability without pinning down an explicit elementary complexity class. Moreover, for nonzero values the upper bound $B^C$ on $-\log|P(\mathbf{p})|$ is polynomial in the joint arithmetic size $B$, which for fixed input, bounded polynomial degree, and bounded coefficient-field degree gives polynomial dependence on $1 + \log H(P)$ without asserting a linear bound in $\log H(P)$ (i.e., power-law shape $|P(\mathbf{p})| \ge H(P)^{-\kappa}$). Obtaining effective bounds without proof search motivates the following conjecture:
+
+\begin{conjecture}[Primitive-recursive format exponents]\label{conj:complexity}
+For every discrete integral format $\Phi = (m; (n_j, r_j, d_j)_{j=1}^m)$, the uniform transcendence-measure and Gr\"obner-basis complexity exponent $C(\Phi,\prec)$ of Theorem~\ref{thm:1-3} is bounded by an explicit primitive-recursive function of $\sum_{j=1}^m (n_j + r_j + d_j)$.
+\end{conjecture}
+
+\appendix
+\section{Summary of imported path-geometric results \texorpdfstring{from~\cite{OAI-ZP}}{from OpenAI}}\label{app:oai}
+
+For the reader's convenience, we record the exact scope of each result invoked from~\cite{OAI-ZP} (\emph{Effective Zilber--Pink for mixed Shimura varieties}, December 2026), emphasizing that Sections 6, 7, 10, and 15 of~\cite{OAI-ZP} are formulated for \textbf{arbitrary} path-geometric (PG) systems of mixed weights on smooth quasi-projective bases (not solely variations of Shimura type):
+
+\begin{enumerate}
+\item \textbf{Triples, anchors, and PG presentations (\cite[Definitions 6.4, 6.5, and 6.7]{OAI-ZP}):} A \emph{triple} on a smooth connected quasi-projective $S/k$ consists of (i) an admissible rational variation of mixed Hodge structure with polarizable weight gradeds, invariant lattice, and quasi-unipotent local monodromy; (ii) a regular singular algebraic integrable connection over $k$ with algebraic Hodge filtration and Betti--de Rham comparison $c$; and (iii) a lisse $\mathbb{Q}_2$-system over a number field compatible via Betti--\'etale comparison. The unit triple $\mathbb{Q}(0)$ on a point is explicitly an anchor (\cite[Definition 6.5]{OAI-ZP}). For any smooth affine family $A \to S$ of relative dimension $r$ with a smooth projective relative SNC compactification, the top fiber cohomologies $H^r(A/S, L)(i)$ ($i \in \mathbb{Z}$) are generators, and a triple is \emph{path-geometric (PG)} if on a dense open after finite \'etale cover it is a subquotient of a finite direct sum of such generators, compatibly in all three realizations (\cite[Definition 6.7]{OAI-ZP}).
+\item \textbf{Bounded tensor detection and level (\cite[Lemmas 6.1 and 6.3]{OAI-ZP}):} For bounded rank and bounded Hodge indices, the Mumford--Tate groups are connected and, with $\mathbb{Q}(1)$ adjoined, are the pointwise stabilizers of Hodge vectors in a computable finite list of direct sums of nonnegative tensor powers with Tate twists (\cite[Lemma 6.1]{OAI-ZP}). Passing to a connected finite \'etale cover trivializing the Betti lattice modulo $4$ makes boundary monodromy unipotent (\cite[Lemma 6.3]{OAI-ZP}).
+\item \textbf{Proof search and low-data closure (\cite[Lemmas 7.1 and 7.2, \S\S7.1--7.5]{OAI-ZP}):}~\cite[Lemma 7.1]{OAI-ZP} applies to \textbf{any} fixed finite true first-order theory $T$ of set theory containing elementary finite-string coding and any monotone formula pair $(A(b, z), E(b, z, n))$: if for each valid standard input $b$ every countably saturated model of $T$ (setting $\mathcal{R}$) satisfies $\forall z (A(\bar{b}, z) \implies \exists^{\mathrm{std}} n\, E(\bar{b}, z, \bar{n}))$, then a uniform integer $n$ is computable by proof search.~\cite[Lemma 7.2]{OAI-ZP} gives preservation of low data (degrees, common field degree, and logarithmic heights $\le u^{o(1)}$ at any positive infinite scale $u$) under elimination, Zariski closures, Chow forms, and algebraic operations with standard exponents in setting $\mathcal{R}$.
+\item \textbf{Finite-precision comparison (\cite[Theorem 7.6(i)--(ii)]{OAI-ZP}):} Stated for \textbf{any} fixed PG system (or finite direct sum of PG systems with a Tate line adjoined) on level over $S$ in both $\mathcal{U}$ and $\mathcal{R}$, at \textbf{every} positive infinite scale $u$ and any standard $g \ge 0$: (i) for any low irreducible $X \subset S$, the generic Hodge vectors in each fixed tensor construction have rational bases of coordinate size $\le u^{o(1)}$ whose comparison images are low rational sections on a low dense open of $X$, cutting out $c M_X$ by low equations; (ii) for every moderate graph tuple $p = (x, c(x), w)$ with residue low locus $Y$, there is a gap representative $q$ on the graph itself, and at every gap representative $\Omega_q(T_q Y) = \operatorname{Lie}(M_X)_{\mathbb{C}}$.
+\item \textbf{Cohomology presentations, canonical extensions, uniform chart bounds, and weights (\cite[Proposition 10.1, \S10.1, Lemmas 10.2 and 10.3, Proposition 10.9]{OAI-ZP}):}~\cite[Proposition 10.1]{OAI-ZP} establishes the triple structure, base change, Hodge index interval $[a, b+n]$, and coherent logarithmic de Rham presentations for smooth affine families with good SNC compactifications;~\cite[Lemma 10.2]{OAI-ZP} establishes standard presentations for the canonical nilpotent-residue logarithmic extension and Hodge subbundles;~\cite[Lemma 10.3]{OAI-ZP} proves that $C_{\mathrm{reg}}$ and $C_{\mathrm{reg}}^{-1}$ are bounded by \textbf{standard} constants on compact polydisks in both $\mathcal{U}$ and $\mathcal{R}$; and~\cite[Proposition 10.9]{OAI-ZP} supplies standard Betti weight filtrations and graded polarizations for fixed PG systems in $\mathcal{R}$.
+\item \textbf{$2$-adic Mumford--Tate equality and algebraic descent (\cite[Theorem 15.3, Theorem 15.5, and Proposition 15.6]{OAI-ZP}):}~\cite[Theorem 15.3]{OAI-ZP} proves that for any PG system on level with arithmetic level, the Zariski closure of the $2$-adic arithmetic image equals the scalar extension to $\mathbb{Q}_2$ of the generic Mumford--Tate group;~\cite[Theorem 15.5 and Proposition 15.6]{OAI-ZP} establish lowness of de Rham images of Hodge vectors at low points and their descent to $\overline{\mathbb{Q}}$ over $\overline{\mathbb{Q}}$-loci in ordinary mathematics.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem{BPR06}
+S.~Basu, R.~Pollack, and M.-F.~Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed., Algorithms and Computation in Mathematics, Vol.~10, Springer, Berlin, 2006.
+
+\bibitem{BB03}
+P.~Belkale and P.~Brosnan, \emph{Periods and Igusa local zeta functions}, Int. Math. Res. Not. 2003, no.~49, 2655--2670.
+
+\bibitem{Buc65}
+B.~Buchberger, \emph{Ein Algorithmus zum Auffinden der Basiselemente des Restklassenringes nach einem nulldimensionalen Polynomideal}, Ph.D. thesis, Universit\"at Innsbruck, 1965.
+
+\bibitem{Col75}
+G.~E. Collins, \emph{Quantifier elimination for real closed fields by cylindrical algebraic decomposition}, in \emph{Automata Theory and Formal Languages}, Lecture Notes in Computer Science, Vol.~33, Springer, Berlin, 1975, pp.~134--183.
+
+\bibitem{Cos26}
+M.~Coste, \emph{An Introduction to Semialgebraic Geometry}, lecture notes, IRMAR, Universit\'e de Rennes 1, 2002 (arXiv:2611.31550, 2026).
+
+\bibitem{CV19}
+J.~Cresson and J.~Viu-Sos, \emph{On the equality of periods of Kontsevich--Zagier}, J.~Th\'eor. Nombres Bordeaux 34 (2022), no.~2, 323--343 (arXiv:1912.01751).
+
+\bibitem{Del70}
+P.~Deligne, \emph{\'Equations diff\'erentielles \`a points singuliers r\'eguliers}, Lecture Notes in Mathematics, Vol.~163, Springer, Berlin, 1970.
+
+\bibitem{Del71}
+P.~Deligne, \emph{Th\'eorie de Hodge, II}, Publ. Math. Inst. Hautes \'Etudes Sci. 40 (1971), 5--57.
+
+\bibitem{Del74}
+P.~Deligne, \emph{Th\'eorie de Hodge, III}, Publ. Math. Inst. Hautes \'Etudes Sci. 44 (1974), 5--77.
+
+\bibitem{Des26}
+A.~Desai, \emph{Algebraic Relations Among Periods of K3 Surfaces}, preprint, December 2026,\newline\url{https://hexagonmath.org/2612.01676}
+
+\bibitem{Goe26m}
+D.~Goel, \emph{Grothendieck's (1966) Period Conjecture Holds for Mixed Tate Motives over Every Number Field}, preprint, December 2026,\newline\url{https://hexagonmath.org/2612.01575}
+
+\bibitem{Goe26e}
+D.~Goel, \emph{The Elliptic Schanuel Conjecture Holds, Completing All Seven Bertolin--Waldschmidt Conjectures}, preprint, December 2026,\newline\url{https://hexagonmath.org/2612.01656}
+
+\bibitem{HL85}
+H.~A. Hamm and L\^e D\~ung Tr\'ang, \emph{Lefschetz theorems on quasi-projective varieties}, Bull. Soc. Math. France 113 (1985), 123--142.
+
+\bibitem{Hir64}
+H.~Hironaka, \emph{Resolution of singularities of an algebraic variety over a field of characteristic zero, I, II}, Ann. of Math. (2) 79 (1964), 109--203, 205--326.
+
+\bibitem{Hub22}
+A.~Huber, \emph{The period isomorphism in the tame geometry}, Math. Nachr. 297 (2024), no.~4, 1230--1247 (arXiv:2204.01402).
+
+\bibitem{HMS17}
+A.~Huber and S.~M\"uller-Stach, \emph{Periods and Nori Motives}, Ergebnisse der Mathematik und ihrer Grenzgebiete (3), Vol.~65, Springer, Cham, 2017 (annotated edition, July 2025).
+
+\bibitem{KO68}
+N.~M. Katz and T.~Oda, \emph{On the differentiation of de Rham cohomology classes with respect to parameters}, J. Math. Kyoto Univ. 8 (1968), 199--213.
+
+\bibitem{KZ01}
+M.~Kontsevich and D.~Zagier, \emph{Periods}, in \emph{Mathematics Unlimited---2001 and Beyond} (B.~Engquist and W.~Schmid, eds.), Springer, Berlin, 2001, pp.~771--808.
+
+\bibitem{KW88}
+H.~Kredel and V.~Weispfenning, \emph{Computing dimension and independent sets for polynomial ideals}, J. Symbolic Comput. 6 (1988), no.~2--3, 231--247.
+
+\bibitem{LS23}
+P.~Lairez and E.~C. Sert\"oz, \emph{Separation of periods of quartic surfaces}, Algebra \& Number Theory 17 (2023), no.~10, 1753--1778.
+
+\bibitem{LL26b}
+C.~D. Long and A.-A.~Le Blanc, \emph{The Grothendieck--Andr\'e period conjecture for arbitrary $1$-motives}, preprint, December 2026,\newline\url{https://hexagonmath.org/2612.01652}
+
+\bibitem{LL26}
+C.~D. Long and A.-A.~Le Blanc, \emph{A relative Grothendieck--Andr\'e period theorem for arbitrary mixed Nori motives}, preprint, December 2026,\newline\url{https://hexagonmath.org/2612.01663}
+
+\bibitem{Nor49}
+D.~G. Northcott, \emph{An inequality in the theory of arithmetic on algebraic varieties}, Proc. Cambridge Philos. Soc. 45 (1949), 502--509.
+
+\bibitem{OAI-ZP}
+OpenAI, \emph{Effective Zilber--Pink for mixed Shimura varieties}, preprint, December 11, 2026,\newline\url{https://github.com/openai/math}
+
+\bibitem{SOW25}
+E.~C. Sert\"oz, J.~Ouaknine, and J.~Worrell, \emph{Computing transcendence and linear relations of $1$-periods}, arXiv:2505.20397 (2025).
+
+\bibitem{Tar51}
+A.~Tarski, \emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed., University of California Press, Berkeley, 1951.
+
+\bibitem{Wal06}
+M.~Waldschmidt, \emph{Transcendence of periods: the state of the art}, Pure Appl. Math. Q. 2 (2006), no.~2, 435--463.
+
+\end{thebibliography}
+
+\end{document}
