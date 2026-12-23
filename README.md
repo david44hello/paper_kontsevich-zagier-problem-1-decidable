@@ -1,15 +1,15 @@
 # Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v2  
+**Version:** v3  
 **Permanent record:** https://mathpreprints.org/CNKEK.EBICL  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25552936  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25582445  
 **Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25163027  
 **Preprint (Hexagon):** https://hexagonmath.org/2612.01785  
 
 ## Contents
 
-- **`paper/`**: Frozen manuscript (`v2`, 36 pages, PDF and standalone LaTeX source):
+- **`paper/`**: Frozen manuscript (`v3`, 38 pages, PDF and standalone LaTeX source):
   *Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable*.
 - **`lean/`**: Pure-Mathlib Lean 4 (`v4.35.0`, `module` mode) formalization (`22` locked declarations `c01`–`c22` in `lean/Challenge.lean`, proved in `lean/KZDec/Paper/Statements.lean` and `lean/KZDec/Proofs/C01_*`–`C22_*`), independently checked with `lake comparator` using `nanoda 0.4.32`.
 - **`lean_tauceti/`**: Portable `TauCeti` companion package (`KZDecDeep`, 5 modules, `4,177` Lean lines, `59` named companion declarations, pinned to `TauCetiProject/TauCeti` rev `040e460d13a512f97280ca701265d75f71114490`, strictly `[propext, Classical.choice, Quot.sound]`).
