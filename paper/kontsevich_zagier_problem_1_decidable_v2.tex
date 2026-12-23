@@ -60,20 +60,30 @@
 \subjclass[2020]{Primary 11J81, 14D07; Secondary 03B25, 11J82, 13P10, 14P10}
 \keywords{Kontsevich--Zagier periods, period relations, Mumford--Tate group, decidability, transcendence measure, Gr\"obner basis, semialgebraic geometry}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 13, 2026. This version: December 13, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25163028}{December 13, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/CNKEK.EBICL}{mathpreprints.org/CNKEK.EBICL}
 \end{center}
 \vspace{0.05\baselineskip}
 
 \begin{abstract}
-We solve Kontsevich and Zagier's (2001) Problem~1: for any finite tuple of Kontsevich--Zagier periods from semialgebraic domains and rational or algebraic integrands over $\overline{\mathbb{Q}}\cap\mathbb{R}$ in arbitrary dimensions, an explicit algorithm decides absolute convergence and computes the unique reduced Gr\"obner basis over $\overline{\mathbb{Q}}$ of its full polynomial relation ideal. Consequently, period equality, algebraicity and minimal polynomials, transcendence degree, algebraic independence, field membership, semialgebraic volume ordering, and the complete first-order real ordered-field theory with period constants are all decidable. For every discrete integral format, a computable exponent $C$ gives uniform effective transcendence measures $|P(\mathbf{p})| \ge \exp(-B^C)$ in the joint arithmetic size $B$ and ideal complexity bounds. We also prove the Hodge-theoretic form of Grothendieck's period conjecture---$\overline{\mathbb{Q}}$-descent of the Mumford--Tate comparison torsor and $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y))) = \dim \operatorname{MT}(H^*(X,Y))$---for every separated finite-type algebraic pair $(X,Y)$ over $\overline{\mathbb{Q}}$. To the extent permitted by Lean~4 (Mathlib and TauCeti), these results are formalized in Lean~4.\footnotemark
+We solve Kontsevich and Zagier's (2001) Problem~1: for any finite tuple of Kontsevich--Zagier periods from semialgebraic domains and rational or algebraic integrands over $\overline{\mathbb{Q}}\cap\mathbb{R}$ in arbitrary dimensions, an explicit algorithm decides absolute convergence and computes the unique reduced Gr\"obner basis over $\overline{\mathbb{Q}}$ of its full polynomial relation ideal. Consequently, period equality, algebraicity and minimal polynomials, transcendence degree, algebraic independence, field membership, semialgebraic volume ordering, and the complete first-order real ordered-field theory with period constants are all decidable. For every discrete integral format, a computable exponent $C$ gives uniform effective transcendence measures $|P(\mathbf{p})| \ge \exp(-B^C)$ in the joint arithmetic size $B$ and ideal complexity bounds. We also prove the Hodge-theoretic form of Grothendieck's period conjecture---$\overline{\mathbb{Q}}$-descent of the Mumford--Tate comparison torsor and $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(P(H^*(X,Y))) = \dim \operatorname{MT}(H^*(X,Y))$---for every separated finite-type algebraic pair $(X,Y)$ over $\overline{\mathbb{Q}}$.\footnotemark[2]
 \end{abstract}
-\footnotetext{Our proof is formalized in Lean~4 (\texttt{v4.35.0}) using Mathlib and TauCeti, leaving unformalized (a) cited theorems from external papers and (b) global geometric, cohomological-realization, and end-to-end algorithmic parts of our own proof where supporting libraries are not yet built in Mathlib or TauCeti. The pure-Mathlib Lean~4 formalization is independently checked with \texttt{lake comparator} using \texttt{nanoda~0.4.32}, and is accompanied by verified TauCeti modules. Technical scope: in \texttt{lean/}, seventeen supporting algebraic, analytic, measure-theoretic, and algorithmic theorems are proved unconditionally from Lean's three standard axioms alone and five interface deductions are proved relative to supplied hypotheses; in \texttt{lean\_tauceti/}, fifty-nine companion declarations (including uniform integer-coefficient Tarski--Seidenberg quantifier elimination over $\mathbb{R}$, Northcott finiteness, Hilbert's Nullstellensatz, mixed Hodge strictness, and Tannakian Hodge-tensor stabilizer and comparison-torsor cutting) are proved from Lean's three standard axioms, with the headline decision algorithms from raw integrals, global embedded resolution, Hodge-theoretic period realizations, and cited external results remaining outside Lean or entering as explicit hypothesis interfaces. Lean source (\texttt{lean/} and \texttt{lean\_tauceti/}):\\ \url{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18}}
+{\renewcommand{\footnotesize}{\fontsize{7.5}{8.8}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-13, 18:23 UTC} --- v1.18: \href{https://doi.org/10.5281/zenodo.25163028}{doi:10.5281/zenodo.25163028} (latest \href{https://doi.org/10.5281/zenodo.25163027}{25163027}) $\cdot$ \href{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v1.18}{GitHub v1.18} $\cdot$ \href{https://hexagonmath.org/2612.01785}{Hexagon 2612.01785}
+\item \textbf{2026-12-23, 05:24 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25552936}{doi:10.5281/zenodo.25552936} $\cdot$ \href{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v2.04/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000016&version=1} ). The one checked statement (bounded relation-ideal recovery supplementing~Sections~7.2--7.3 and an unbounded-delay witness over the rationals in two variables) is proved from degree and Mahler-measure bounds on individual reduced rows, the exact relation-ideal height, and rational coordinate samples with certified error at most one over n plus one, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~1.1--1.5, the decision algorithms from raw Kontsevich--Zagier integrals, embedded resolution, Hodge-theoretic period realizations, and the remaining numbered propositions and lemmas of~Sections~2--9 are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction and main results}\label{sec:1}
 
@@ -1067,7 +1077,7 @@ For the reader's convenience, we record the exact scope of each result invoked f
 \end{enumerate}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 

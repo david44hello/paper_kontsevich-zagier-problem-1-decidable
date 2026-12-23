@@ -1,29 +1,22 @@
 # Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable
 
-Paper and companion Lean 4 (`v4.35.0`) formalizations by Dave Goel.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/CNKEK.EBICL  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25552936  
+**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25163027  
+**Preprint (Hexagon):** https://hexagonmath.org/2612.01785  
 
 ## Contents
 
-- **`paper/`**: Frozen manuscript (`v1.18`, 36 pages, PDF and standalone LaTeX source):
+- **`paper/`**: Frozen manuscript (`v2`, 36 pages, PDF and standalone LaTeX source):
   *Kontsevich and Zagier's (2001) Problem 1 Solved: All Algebraic Relations Among Periods Are Decidable*.
 - **`lean/`**: Pure-Mathlib Lean 4 (`v4.35.0`, `module` mode) formalization (`22` locked declarations `c01`–`c22` in `lean/Challenge.lean`, proved in `lean/KZDec/Paper/Statements.lean` and `lean/KZDec/Proofs/C01_*`–`C22_*`), independently checked with `lake comparator` using `nanoda 0.4.32`.
 - **`lean_tauceti/`**: Portable `TauCeti` companion package (`KZDecDeep`, 5 modules, `4,177` Lean lines, `59` named companion declarations, pinned to `TauCetiProject/TauCeti` rev `040e460d13a512f97280ca701265d75f71114490`, strictly `[propext, Classical.choice, Quot.sound]`).
 
-## Scope of the Lean 4 Formalizations
+## Lean 4 Verification
 
-### Pure-Mathlib core (`lean/`, `22` locked declarations)
-
-- **Zero custom postulates:** Every solution declaration in `Solution` (`lean/KZDec/Paper/Statements.lean`) depends strictly on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero placeholders in solution modules and zero solution compiler warnings (`Challenge.lean` intentionally contains the 22 open Comparator stubs).
-- **Unconditional pure-Mathlib core (`17` declarations):** Hypograph Tonelli reduction (`c01`), exact orthant monomial integrability criterion (`c02`), exact real sum-of-squares polar removal (`c03`), circle-collapse Jacobian rank, boundary dimension `<= n + c - 2`, and cleared alternating-form extension (`c04`), circle-fiber integral and signed Tate normalization (`c05`), ordered Čech stage shift, commuting idempotent projector, and affine-space bundle fiber (`c06`), subquotient closure calculus (`c07`), order bound for `GL_N(ℤ/4ℤ)` (`<= 4^{N^2}`) and polarized orthogonal complement isomorphism (`c08`), joint generator level and Hodge-index interval (`c09`), König's lemma for binary trees and exact polynomial ideal contraction (`c12`), monomial-count and scalar pullback-expression inequalities (`c13`), injective disjoint-support complex-to-real expansion and scalar `2 C_real` exponent inequality (`c15`), scalar Northcott–Landau inequalities (`c16`), rational moat screening and ideal assembly (`c17`), certified rational-difference strict ordering and interval sign refinement (`c19`), prime ideal, algebraicity over algebraically closed fields, subtuple algebraic independence, and rational field membership (`c20`), plus simultaneous non-vacuity witnesses (`c22`).
-- **Scoped interfaces and relative reductions (`5` declarations, on supplied inputs):** Nilpotent matrix sum and boundary-logarithm bounds (`c10`), coordinate pinning and torsor-orbit dimension (`c11`), finite-stratum format-uniform exponent maximization (`c14`), filtered ideal recovery (`c18`), and relative Boolean truth reduction for quantifier-free real formulas (`c21`). See `lean/CLAIM_MAP.tsv` and `lean/WHAT_TO_READ.md` for the exact per-declaration breakdown.
-
-### Portable TauCeti companion (`lean_tauceti/`, `59` named companion declarations)
-
-Five modules (`TauCetiFirstOrderQE`, `TauCetiNullstellensatzNorthcott`, `TauCetiMixedHodgeCech`, `TauCetiTannakaTorsor`, `TauCetiIntegerQE`) covering uniform parameter-free `ℤ`-coefficient Tarski–Seidenberg quantifier elimination over `ℝ` and real closed fields, Northcott finiteness, Hilbert's Nullstellensatz, mixed Hodge strictness, and Tannakian Hodge-tensor stabilizer and comparison-torsor cutting, all proved from Lean's three standard axioms alone (`0` errors, `0` warnings). See `lean_tauceti/README.md` for full build and verification instructions.
-
-### Outside Lean
-
-The headline end-to-end decision algorithms from raw integrals, global embedded resolution, Hodge-theoretic period realizations, and cited external results remain outside Lean or enter as explicit hypothesis interfaces.
+Lean 4 source: https://github.com/david44hello/paper_kontsevich-zagier-problem-1-decidable/tree/v2.04/lean (checked with `lake comparator` using `nanoda` 0.4.32; registered on Palomar at https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000016&version=1 ). The one checked statement (bounded relation-ideal recovery supplementing Sections 7.2–7.3 and an unbounded-delay witness over the rationals in two variables) is proved from degree and Mahler-measure bounds on individual reduced rows, the exact relation-ideal height, and rational coordinate samples with certified error at most one over n plus one, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems 1.1–1.5, the decision algorithms from raw Kontsevich–Zagier integrals, embedded resolution, Hodge-theoretic period realizations, and the remaining numbered propositions and lemmas of Sections 2–9 are not formalized as stated.
 
 ## Quick Verification
 
